@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Editor / workspace
+*.code-workspace
+
+# Old, unreferenced asset duplicate (kept locally, not deployed)
+assets-1/

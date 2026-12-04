@@ -1,0 +1,1301 @@
+/* ===================== Fonts ===================== */
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-Thin.ttf") format("truetype");
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-light.ttf") format("truetype");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Pelak";
+    src: url("Font/Pelak-Black.ttf") format("truetype");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* PelakFA — Farsi variant (Persian digits) */
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-Thin.ttf") format("truetype");
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-light.ttf") format("truetype");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PelakFA";
+    src: url("Font/PelakFA-Black.ttf") format("truetype");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===================== Responsive scale ===================== */
+/*
+   The design is drawn for a 1440px-wide screen and every dimension below is
+   expressed in rem, relative to a 16px base:   rem = (1440-design px) / 16
+
+     - Desktop (>= 1440px):  1rem = 16px, so each rem value renders at its
+       exact design pixel size (e.g. 21.25rem = 340px).
+     - Below 1440px:         the root font-size shrinks with the viewport
+       (100vw / 90 = 16px at 1440px), so every rem-based dimension scales
+       down proportionally and the whole layout stays relative.
+*/
+html {
+    font-size: 16px;
+}
+
+@media (max-width: 1440px) {
+    html {
+        font-size: calc(100vw / 90);
+    }
+}
+
+/* ===================== Reset ===================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    /* Clip horizontal overflow WITHOUT creating a scroll container,
+       so it doesn't break position: sticky on the scroll stage. */
+    overflow-x: clip;
+    /* Dark base so no white shows through a viewport-unit gap or the
+       mobile over-scroll (rubber-band) bounce. */
+    background: #041d30;
+}
+
+body {
+    font-family: "Pelak", sans-serif;
+}
+
+/* ===================== Sections ===================== */
+.section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh; /* dynamic vh: tracks the mobile toolbar so no white gap appears */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+}
+
+#section1 {
+    background-image: url("assets/bc1.png");
+}
+
+#section2 {
+    background-image: url("assets/bc2.png");
+}
+
+#section3 {
+    background-image: url("assets/bc3.png");
+}
+
+#section4 {
+    background-image: url("assets/bc4.png");
+}
+
+#section5 {
+    background-image: url("assets/bc5.png");
+}
+
+/* ===================== Scroll stage: all slides pinned =====================
+   All five slides are stacked in one pinned viewport. The stage's extra height
+   (4 x 100vh) is the scroll distance that scrubs the 4 transitions (script.js). */
+.stage {
+    position: relative;
+    height: 2100vh; /* 4 transitions x 400vh + 4 holds x 100vh + 100vh pin (see script.js) */
+}
+
+.stage__pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* Every slide overlaps inside the pinned viewport */
+.stage__pin > .section {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    will-change: opacity;
+}
+
+/* Earlier slides stack above later ones, so each dissolves to reveal the next */
+.stage__pin > #section1 { z-index: 5; }
+.stage__pin > #section2 { z-index: 4; }
+.stage__pin > #section3 { z-index: 3; }
+.stage__pin > #section4 { z-index: 2; }
+.stage__pin > #section5 { z-index: 1; }
+
+.stage__pin .product,
+.stage__pin .mountain,
+.stage__pin .hero-text,
+.stage__pin .features,
+.stage__pin .intro,
+.stage__pin .polygon-up,
+.stage__pin .polygon-down {
+    will-change: transform;
+}
+
+/* ===================== Section overlays ===================== */
+/* OMEGA wordmark: horizontally centered, 340px from top (1440 ref) */
+.omega {
+    position: absolute;
+    top: 25%;   /* 340 / 16 */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78.125rem; /* 1250 / 16 */
+    height: auto;
+}
+
+/* ROCKMAN wordmark: 614px from top, 90px from the right edge (1440 ref) */
+.rockman {
+    position: absolute;
+    top: 55%;    
+    right: 5.625rem;   /* 90 / 16 */
+    width: 61.8125rem; /* 989 / 16 */
+    height: auto;
+}
+
+/* BORN TO CLIMB tagline: 287px from top, 102px from the left edge (1440 ref) */
+.born {
+    position: absolute;
+    top: 17.9375rem;  /* 287 / 16 */
+    left: 6.375rem;   /* 102 / 16 */
+    width: 9.875rem;  /* 158 / 16 */
+    height: auto;
+}
+
+/* Slide 1 hero text box: anchored bottom-right (90px right, 139px bottom) */
+.hero-text {
+    position: absolute;
+    right: 5.625rem;   /* 90 / 16 */
+    bottom: 3.75rem; /* 5rem - 1.25rem: box is bottom-anchored, so drop it by the
+                        h1's margin-bottom to keep the h1 fixed and push the tagline down */
+    text-align: right;
+    z-index: 3; /* above the product shot (z-index 2) */
+}
+
+.hero-text h1 {
+    font-family: "PelakFA", sans-serif;
+    font-weight: 600;
+    font-size: 1.25rem; /* 20 / 16 */
+    color: #004F84;
+    margin-bottom: 1.25rem; /* 20 / 16 */
+}
+
+.hero-text span {
+    display: block;
+    font-family: "PelakFA", sans-serif;
+    font-weight: 900;
+    font-size: 6.65625rem; /* 106.5 / 16 */
+    line-height: 7rem;
+    color: #ffffff;
+}
+
+/* Slide 1 feature list: 3 title/subtitle pairs in a row on the left */
+.features {
+    position: absolute;
+    top: 32.8125rem; /* 525 / 16 */
+    left: 6.25rem;   /* 100 / 16 */
+    display: flex;
+    flex-direction: column;
+    gap: 4.25rem;    /* 68 / 16 — spacing between pairs */
+    z-index: 3;      /* above the product shot (z-index 2) */
+}
+
+.feature-title {
+    font-family: "PelakFA", sans-serif;
+    font-weight: 700;
+    font-size: 1.59375rem; /* 25.5 / 16 */
+    color: #ffffff;
+}
+
+.feature-sub {
+    font-family: "PelakFA", sans-serif;
+    font-weight: 500;
+    font-size: 0.8880625rem; /* 14.21 / 16 */
+    /* See .intro-sub: alpha on opacity, not the color, to avoid bright dots
+       at the connected-letter overlaps. */
+    color: #ffffff;
+    opacity: 0.33;
+}
+
+/* Slide 2 intro: title + subtitle, placed where the slide 1 hero h1/tag sits */
+.intro {
+    position: absolute;
+    right: 5.625rem; /* 90 / 16 */
+    bottom: 7rem;
+    text-align: right;
+    z-index: 3; /* above the product shot (z-index 2) */
+    width: 25%;
+}
+
+/* Slide 3 variant: same block anchored to the top-right instead of bottom-right */
+.intro--top {
+    top: 7rem;
+    bottom: auto;
+}
+
+/* Slide 4 variant: same block anchored to the bottom-left */
+.intro--left {
+    left: 5.625rem; /* 90 / 16 */
+    right: auto;
+    text-align: left;
+}
+
+/* Slide 2 title — style independently from the slide 1 features */
+.intro-title {
+    font-family: "PelakFA", sans-serif;
+    font-weight: 700;
+    font-size: 3rem; /* 25.5 / 16 */
+    color: #ffffff;
+}
+
+/* Slide 2 subtitle — style independently from the slide 1 features */
+.intro-sub {
+    font-family: "PelakFA", sans-serif;
+    font-weight: 500;
+    font-size: 1.2rem; /* 14.21 / 16 */
+    /* Alpha lives on opacity, NOT the color: a translucent fill double-paints
+       where connected Persian letters overlap, leaving bright dots at the
+       joins. Opacity rasterizes the run opaque first, then fades it as one. */
+    color: #ffffff;
+    opacity: 0.33;
+}
+
+/* ROCKMAN OMEGA product shot: centered both axes, above wordmarks & polygons */
+.product {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85.375rem; /* 1366 / 16 */
+    height: auto;
+    z-index: 2;
+}
+
+/* Slides 3 & 4 use images where the shoe sits smaller inside the frame; scale
+   them up so every product reads as large as the hero shoe (omega 1 / omega 4). */
+#section3 .product { transform: translate(-50%, -50%) scale(1.26); }
+#section4 .product { transform: translate(-50%, -50%) scale(1.30); }
+
+/* Mountain line (section 1 only): horizontally centered, 180px from top (1440 ref) */
+.mountain {
+    position: absolute;
+    top: 9rem;    /* 180 / 16 */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 76.625rem; /* 1226 / 16 */
+    height: auto;
+}
+
+/* Scroll-nav polygons (sections 2-5 only): horizontally centered.
+   z-index 1 reserved for later scroll automation. */
+.polygon-up,
+.polygon-down {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 43.0625rem; /* 689 / 16 */
+    height: auto;
+    z-index: 1;
+}
+
+/* Polygon up: 78px from the top */
+.polygon-up {
+    top: 4.875rem; /* 78 / 16 */
+}
+
+/* Polygon down: 78px from the bottom */
+.polygon-down {
+    bottom: 4.875rem; /* 78 / 16 */
+}
+
+/* ===================== Hero (slide 1) entrance animations =====================
+   Animate the independent `translate` property (not `transform`) so these compose
+   cleanly with the centering transforms on .omega / .mountain / .product. */
+@keyframes inFromTop {
+    from { opacity: 0; translate: 0 -4rem; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes inFromBottom {
+    from { opacity: 0; translate: 0 4rem; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes inFromLeft {
+    from { opacity: 0; translate: -4rem 0; }
+    to   { opacity: 1; translate: 0 0; }
+}
+@keyframes inFromRight {
+    from { opacity: 0; translate: 4rem 0; }
+    to   { opacity: 1; translate: 0 0; }
+}
+
+/* Shared timing — long duration + gentle ease-out for a very smooth glide */
+#section1 .product,
+#section1 .mountain,
+#section1 .omega,
+#section1 .born,
+#section1 .rockman,
+#section1 .hero-text,
+#section1 .feature {
+    animation-duration: 1.4s;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); /* easeOutCubic — gentle, even glide */
+    animation-fill-mode: both; /* hold the start state before, keep the end state after */
+}
+
+#section1 .product,
+#section1 .mountain  { animation-name: inFromTop; }
+
+#section1 .omega,
+#section1 .born      { animation-name: inFromLeft; }
+
+#section1 .rockman   { animation-name: inFromRight; }
+
+#section1 .hero-text { animation-name: inFromBottom; }
+
+/* Feature pairs slide in from the left */
+#section1 .feature { animation-name: inFromLeft; }
+
+/* Staggered cascade — every hero element enters one after another at the same
+   0.2s pace as the features, so nothing bursts in all at once. Duration/easing
+   stay identical for all, so the entrance speed matches everywhere. */
+#section1 .mountain,
+#section1 .product              { animation-delay: 0s; }
+#section1 .omega,
+#section1 .rockman,
+#section1 .born                 { animation-delay: 0.2s; }
+#section1 .hero-text            { animation-delay: 0.4s; }
+#section1 .feature:nth-child(1) { animation-delay: 0.6s; }
+#section1 .feature:nth-child(2) { animation-delay: 0.8s; }
+#section1 .feature:nth-child(3) { animation-delay: 1s; }
+
+/* Respect users who prefer reduced motion — show everything instantly */
+@media (prefers-reduced-motion: reduce) {
+    #section1 .product,
+    #section1 .mountain,
+    #section1 .omega,
+    #section1 .born,
+    #section1 .rockman,
+    #section1 .hero-text,
+    #section1 .feature {
+        animation: none;
+    }
+}
+
+/* ===================== Brand heritage + CTA (post-deck sections) ===================== */
+/* These normal-scroll sections extend the deck's blue theme (white PelakFA, one
+   deep-blue accent). Desktop sizes follow the rem = px/16 system; a mobile query
+   overrides to readable px so text is not shrunk by the fluid root below 1440. */
+:root {
+    --brand-deep: #004F84;  /* deep blue accent (matches hero h1) */
+    --brand-lite: #66c6f5;  /* light brand blue, for small marks on dark blue */
+}
+
+.story,
+.cta {
+    position: relative;
+    width: 100%;
+    color: #ffffff;
+    font-family: "PelakFA", sans-serif;
+    direction: rtl;
+    overflow: hidden;
+}
+
+/* --- Heritage --- */
+.story {
+    background: linear-gradient(165deg, #05263f 0%, #0a4a7a 55%, #06304f 100%);
+    padding: 8.75rem 6.25rem; /* 140 / 100 */
+}
+
+/* decorative brand glow */
+.story::before {
+    content: "";
+    position: absolute;
+    top: -18%;
+    left: -8%;
+    width: 52%;
+    height: 68%;
+    background: radial-gradient(circle, rgba(102, 198, 245, 0.16), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.story__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 75rem; /* 1200 */
+    margin: 0 auto;
+}
+
+.story__head {
+    max-width: 46rem; /* 736 */
+    margin-bottom: 5.5rem; /* 88 */
+}
+
+.story__title {
+    font-weight: 900;
+    font-size: 4rem; /* 64 */
+    line-height: 1.15;
+}
+
+.story__lead {
+    font-weight: 500;
+    font-size: 1.375rem; /* 22 */
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.66);
+    margin-top: 1.5rem; /* 24 */
+    max-width: 38rem;
+}
+
+/* --- Heritage chapters: split text + two-image art collage (alternating) --- */
+.chapter {
+    display: flex;
+    align-items: center;
+    gap: 4.5rem; /* 72 */
+}
+
+.chapter + .chapter {
+    margin-top: 6rem; /* 96 */
+}
+
+.chapter--father { flex-direction: row-reverse; } /* photo on the right */
+.chapter--son    { flex-direction: row; }         /* photo on the left */
+
+.chapter__text { flex: 1 1 44%; }
+.chapter__media { flex: 1 1 56%; }
+
+.chapter__mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-weight: 700;
+    font-size: 1rem; /* 16 */
+    letter-spacing: 0.08em;
+    color: var(--brand-lite);
+    margin-bottom: 1.25rem;
+}
+
+.chapter__mark::before {
+    content: "";
+    width: 2.75rem; /* 44 */
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand-lite);
+}
+
+.chapter__title {
+    font-weight: 900;
+    font-size: 2.5rem; /* 40 */
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+}
+
+.chapter__desc {
+    font-weight: 500;
+    font-size: 1.1875rem; /* 19 */
+    line-height: 2;
+    color: rgba(255, 255, 255, 0.74);
+    max-width: 30rem;
+}
+
+/* art collage: large primary + small secondary overlapping its corner */
+.collage {
+    position: relative;
+    width: 100%;
+}
+
+.collage__primary {
+    display: block;
+    width: 84%;
+    margin-inline-start: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 1.5rem; /* 24 */
+    box-shadow: 0 2.25rem 5rem rgba(3, 20, 36, 0.55);
+}
+
+.collage__secondary {
+    position: absolute;
+    bottom: 1.5rem;
+    inset-inline-start: 0;
+    width: 46%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 1.25rem; /* 20 */
+    border: 6px solid #06304f; /* separates it from the primary */
+    box-shadow: 0 1.75rem 3.5rem rgba(3, 20, 36, 0.5);
+}
+
+/* --- CTA: centered message + fanned image trio --- */
+.cta {
+    background: radial-gradient(120% 100% at 50% 0%, #1477b8 0%, #0a4c82 45%, #052a45 100%);
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 1.5rem;
+}
+
+/* soft brand glow */
+.cta::before {
+    content: "";
+    position: absolute;
+    width: 42rem;
+    height: 42rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(102, 198, 245, 0.22), transparent 62%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cta__inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 62rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.75rem;
+}
+
+.cta__logo {
+    width: 9rem; /* 144 */
+    height: auto;
+}
+
+.cta__title {
+    font-weight: 900;
+    font-size: 3.5rem; /* 56 */
+    line-height: 1.18;
+    max-width: 40rem;
+}
+
+.cta__hl {
+    color: var(--brand-lite);
+}
+
+.cta__sub {
+    font-weight: 500;
+    font-size: 1.25rem; /* 20 */
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 32rem;
+}
+
+.cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.cta__proof {
+    font-weight: 600;
+    font-size: 0.9375rem; /* 15 */
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.cta__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem; /* >= 44px touch target */
+    padding: 1rem 2.75rem; /* 16 / 44 */
+    background: #ffffff;
+    color: var(--brand-deep);
+    font-family: "PelakFA", sans-serif;
+    font-weight: 700;
+    font-size: 1.125rem; /* 18 */
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+    box-shadow: 0 0.75rem 2rem rgba(3, 20, 36, 0.35);
+}
+
+.cta__btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1.25rem 2.75rem rgba(3, 20, 36, 0.45);
+}
+
+.cta__btn:active {
+    transform: translateY(0);
+}
+
+.cta__btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* Secondary action (shoe repairs): translucent glass button */
+.cta__btn--ghost {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.38);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: none;
+}
+
+.cta__btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.75);
+    box-shadow: none;
+}
+
+/* fanned image trio (opens on scroll-in) */
+.cta__fan {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    max-width: 46rem;
+    margin-top: 1.5rem;
+}
+
+.fan__card {
+    position: relative;
+    width: 38%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 1rem; /* 16 */
+    outline: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 1.75rem 4rem rgba(3, 20, 36, 0.5);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fan__card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* stacked flat before the section enters the viewport */
+.fan__card--1 { z-index: 1; margin-inline-end: -2rem; transform: rotate(0deg) translateY(1rem); }
+.fan__card--2 { z-index: 2; width: 42%; transform: translateY(0); }
+.fan__card--3 { z-index: 1; margin-inline-start: -2rem; transform: rotate(0deg) translateY(1rem); }
+
+/* fanned out once in view */
+.cta__fan.is-visible .fan__card--1 { transform: rotate(-6deg) translateY(1.5rem); }
+.cta__fan.is-visible .fan__card--2 { transform: translateY(-0.5rem); }
+.cta__fan.is-visible .fan__card--3 { transform: rotate(6deg) translateY(1.5rem); }
+
+@media (prefers-reduced-motion: reduce) {
+    .fan__card { transition: none; }
+}
+
+/* Solid fallback where translucency is unwanted / unsupported */
+@media (prefers-reduced-transparency: reduce) {
+    .cta__btn--ghost { background: rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ===================== Footer ===================== */
+.footer {
+    background: #041d30;
+    color: #ffffff;
+    direction: rtl;
+    font-family: "PelakFA", sans-serif;
+    padding: 5rem 6.25rem 2.25rem; /* 80 / 100 / 36 */
+}
+
+.footer__inner {
+    max-width: 75rem; /* 1200 */
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.4fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+.footer__logo {
+    display: block;
+    width: 9.375rem; /* 150 */
+    height: auto;
+}
+
+.footer__tag {
+    margin-top: 1.25rem;
+    font-size: 1rem; /* 16 */
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.footer__h {
+    font-weight: 700;
+    font-size: 1.0625rem; /* 17 */
+    margin-bottom: 1.25rem;
+    color: #ffffff;
+}
+
+.footer__col a {
+    display: block;
+    color: rgba(255, 255, 255, 0.62);
+    text-decoration: none;
+    font-size: 1rem; /* 16 */
+    font-weight: 500;
+    padding: 0.4rem 0;
+    transition: color 0.2s ease;
+}
+
+.footer__col a:hover {
+    color: #ffffff;
+}
+
+.footer__col a:focus-visible {
+    outline: 2px solid var(--brand-lite);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.footer__addr {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 1rem; /* 16 */
+    font-weight: 500;
+    line-height: 2;
+}
+
+.footer__bar {
+    max-width: 75rem;
+    margin: 3.5rem auto 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+    font-size: 0.875rem; /* 14 */
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* --- Reveal-on-scroll (both sections) --- */
+.reveal {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    filter: blur(6px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        transition: none;
+    }
+}
+
+/* --- Mobile: stack + readable px sizes (independent of the fluid root) --- */
+@media (max-width: 768px) {
+    .story {
+        padding: 56px 20px;
+    }
+    .story__head {
+        margin-bottom: 40px;
+    }
+    .story__title {
+        font-size: 34px;
+    }
+    .story__lead {
+        font-size: 16px;
+        line-height: 1.9;
+    }
+    .chapter,
+    .chapter--father,
+    .chapter--son {
+        flex-direction: column;
+        gap: 24px;
+        text-align: right;
+    }
+    .chapter + .chapter {
+        margin-top: 48px;
+    }
+    .chapter__text,
+    .chapter__media {
+        flex: none;
+        width: 100%;
+    }
+    .chapter__mark {
+        font-size: 13px;
+    }
+    .chapter__title {
+        font-size: 26px;
+    }
+    .chapter__desc {
+        font-size: 16px;
+        line-height: 1.9;
+        max-width: none;
+    }
+    .collage__primary {
+        width: 80%;
+    }
+    .collage__secondary {
+        width: 42%;
+        border-width: 4px;
+    }
+    .cta {
+        padding: 56px 20px;
+    }
+    .cta__inner {
+        gap: 18px;
+    }
+    .cta__title {
+        font-size: 32px;
+    }
+    .cta__sub {
+        font-size: 16px;
+    }
+    .cta__btn {
+        font-size: 16px;
+        padding: 15px 30px;
+    }
+    .cta__logo {
+        width: 120px;
+    }
+    .cta__actions {
+        gap: 12px;
+    }
+    .cta__proof {
+        font-size: 13px;
+    }
+    .cta__fan {
+        max-width: 340px;
+        margin-top: 8px;
+    }
+    .fan__card--1 { margin-inline-end: -1.25rem; }
+    .fan__card--3 { margin-inline-start: -1.25rem; }
+
+    /* Footer */
+    .footer {
+        padding: 3rem 1.5rem 1.5rem;
+    }
+    .footer__inner {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+    }
+    .footer__logo {
+        width: 128px;
+    }
+    .footer__h {
+        font-size: 16px;
+    }
+    .footer__tag,
+    .footer__col a,
+    .footer__addr {
+        font-size: 15px;
+    }
+    .footer__bar {
+        margin-top: 2.5rem;
+        font-size: 13px;
+    }
+}
+
+/* ===================== Navbar =====================
+   Fixed 80px chrome. Uses px (not the fluid rem root) so it stays 80px
+   at every width. RTL: logo at the start (right), call button at the end (left). */
+.nav {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    z-index: 1000;
+    height: 80px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 40px;
+    direction: rtl;
+    font-family: "PelakFA", sans-serif;
+    background: linear-gradient(to bottom, rgba(4, 20, 36, 0.72), rgba(4, 20, 36, 0));
+}
+
+.nav__logo {
+    justify-self: start; /* right in RTL */
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav__logo img {
+    height: 60px;
+    width: auto;
+    display: block;
+}
+
+.nav__menu {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.nav__link {
+    color: rgba(255, 255, 255, 0.82);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+/* Hamburger toggle — hidden on desktop, shown at <=1024px */
+.nav__toggle {
+    justify-self: end;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.nav__toggle-bar {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #ffffff;
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.nav--open .nav__toggle-bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.nav--open .nav__toggle-bar:nth-child(2) {
+    opacity: 0;
+}
+
+.nav--open .nav__toggle-bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.nav__toggle:focus-visible {
+    outline: 2px solid var(--brand-lite);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.nav__link:hover {
+    color: #ffffff;
+}
+
+.nav__link:focus-visible {
+    outline: 2px solid var(--brand-lite);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.nav__call {
+    justify-self: end; /* left in RTL */
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 22px;
+    background: #ffffff;
+    color: var(--brand-deep);
+    font-weight: 700;
+    font-size: 17px;
+    text-decoration: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(3, 20, 36, 0.3);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.nav__call:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(3, 20, 36, 0.42);
+}
+
+.nav__call:active {
+    transform: translateY(0);
+}
+
+.nav__call:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.nav__call-icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* leave room for the fixed navbar when jumping to an anchored section */
+#story,
+#cta {
+    scroll-margin-top: 80px;
+}
+
+/* ---- Hamburger mode: 7-item bar collapses to a dropdown at <=1024px ---- */
+@media (max-width: 1024px) {
+    .nav {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 20px;
+    }
+    /* keep the top-bar chrome above the full-page overlay */
+    .nav__logo {
+        order: 0;
+        position: relative;
+        z-index: 2;
+    }
+    .nav__call {
+        order: 1;
+        position: relative;
+        z-index: 2;
+        font-size: 15px;
+        padding: 0 18px;
+    }
+    .nav__toggle {
+        order: 2;
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+    }
+    /* full-page overlay menu */
+    .nav__menu {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
+        gap: 0;
+        padding: 96px 0 32px;
+        background: rgba(4, 20, 36, 0.98);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        overflow-y: auto;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        /* fade out, then flip visibility off after the fade */
+        transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s linear 0.28s;
+    }
+    .nav--open .nav__menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        /* become visible immediately, then fade in */
+        transition: opacity 0.28s ease, transform 0.28s ease, visibility 0s;
+    }
+    .nav__link {
+        padding: 18px 26px;
+        font-size: 19px;
+        text-align: right;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav__link:last-child {
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav__logo img {
+        height: 48px;
+    }
+}
+
+/* ===================== Mobile deck optimization =====================
+   Desktop is untouched. The pinned deck is sized in rem (fluid root), which
+   shrinks all text to an unreadable miniature on phones. These overrides give
+   the deck's TEXT readable px sizes and reposition the cramped clusters.
+   Wordmarks / product / polygons keep their scaled sizes (already ~full-width). */
+@media (max-width: 768px) {
+    /* Scroll speed: the desktop deck needs ~2100vh of scroll (≈5 screens per
+       slide), which feels painfully slow on a phone. Shrink the stage so the
+       pinned deck scrubs at ~1 screen per slide — the same 1:1 pace as the
+       normal sections below. script.js reads stage.offsetHeight live, so the
+       whole phase timeline (and the nav "products" jump) rescales automatically. */
+    .stage {
+        height: 500vh; /* scrub range 400vh = ~100vh (1 screen) per slide transition */
+    }
+
+    /* Hero subhead + display tagline (slide 1): raised + enlarged on mobile */
+    #section1 .hero-text {
+        right: 22px;
+        bottom: 96px;
+    }
+    #section1 .hero-text h1 {
+        font-size: 15px;
+        margin-bottom: 8px;
+    }
+    #section1 .hero-text span {
+        font-size: 30px;
+        line-height: 1.2;
+    }
+
+    /* Feature points: brought back down so their top lines up with the
+       headline's top (headline: bottom 96 + ~113 tall; features ~136 tall,
+       so bottom 73 makes both tops sit at the same line). */
+    #section1 .features {
+        top: auto;
+        bottom: 62px;
+        left: 22px;
+        gap: 14px;
+        text-shadow: 0 1px 10px rgba(3, 20, 36, 0.55); /* legible over the photo */
+    }
+    .feature-title {
+        font-size: 14px;
+    }
+    .feature-sub {
+        font-size: 11px;
+    }
+
+    /* Intro text (slides 2-5): readable + a wider column, clear of the navbar */
+    .intro {
+        width: 74%;
+        text-shadow: 0 1px 12px rgba(3, 20, 36, 0.5);
+    }
+    .intro-title {
+        font-size: 21px;
+    }
+    .intro-sub {
+        font-size: 14px;
+        line-height: 1.85;
+    }
+    /* On mobile, slides 3-5 intro sit where slide 2's does (bottom-right base) */
+    .intro--top {
+        top: auto;
+        bottom: 7rem;
+    }
+    .intro--left {
+        left: auto;
+        right: 5.625rem; /* 90 / 16, same as base .intro */
+        text-align: right;
+    }
+
+    /* Bigger "born to climb" tag, kept clear of the navbar */
+    .born {
+        width: 150px;
+        top: 100px;
+        left: 22px;
+    }
+
+    /* Bring the OMEGA / ROCKMAN wordmarks closer together */
+    .omega { top: 30%; }
+    .rockman { top: 45%; }
+
+    /* Larger, more immersive product shot */
+    .product { width: 115vw; }
+
+    /* No polygon shutter on mobile */
+    .polygon-up,
+    .polygon-down { display: none; }
+}
