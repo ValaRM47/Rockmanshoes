@@ -6,3 +6,6 @@
 
 # Old, unreferenced asset duplicate (kept locally, not deployed)
 assets-1/
+
+# Local snapshot of the current live site (reference only, never deployed)
+rockmanfiles.html/

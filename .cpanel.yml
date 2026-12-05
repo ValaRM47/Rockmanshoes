@@ -1,0 +1,11 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/rockmanshoescom/public_html
+    # make sure the target asset folders exist (first deploy)
+    - /bin/mkdir -p $DEPLOYPATH/assets $DEPLOYPATH/Font
+    # copy the page files into the web root (overwrites only these)
+    - /bin/cp -f index.html style.css script.js $DEPLOYPATH/
+    # copy folder CONTENTS (the /. avoids creating assets/assets on re-deploy)
+    - /bin/cp -Rf assets/. $DEPLOYPATH/assets/
+    - /bin/cp -Rf Font/. $DEPLOYPATH/Font/
