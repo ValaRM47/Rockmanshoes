@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ثبت تعمیرات کفش | راکمن</title>
+
+    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="repair.css?v=1">
+</head>
+
+<body class="repair-page">
+
+    <!-- ===================== Navbar (3 items) ===================== -->
+    <header class="nav">
+        <a class="nav__logo" href="index.html" aria-label="راکمن، خانه">
+            <img src="assets/logo-rockman.png" alt="راکمن">
+        </a>
+        <nav class="nav__menu" id="navMenu" aria-label="ناوبری اصلی">
+            <a class="nav__link" href="index.html">خانه</a>
+            <a class="nav__link" href="index.html#omega">امگا</a>
+            <a class="nav__link" href="tel:+989392306018">تماس با ما</a>
+        </nav>
+        <span class="nav__spacer" aria-hidden="true"></span>
+    </header>
+
+    <!-- ===================== Single slide: hero backdrop + form ===================== -->
+    <div class="repair__bg" aria-hidden="true">
+        <img src="assets/mountain.svg" alt="" class="mountain">
+        <img src="assets/OMEGA1.png" alt="" class="omega">
+        <img src="assets/rockman1.png" alt="" class="rockman">
+        <img src="assets/BORN%20TO%20CLIMB.png" alt="" class="born">
+    </div>
+
+    <main class="repair">
+        <section class="repair__card" aria-labelledby="repairTitle">
+
+            <!-- Form view -->
+            <div class="repair__view" id="repairFormView">
+                <h1 class="repair__title" id="repairTitle">فرم ثبت تعمیرات کفش</h1>
+                <p class="repair__lead">لطفا اطلاعات زیر را به دقت وارد فرمایید. درصورتی که چند کفش برای تعمیر دارید، برای هر سفارش یک فرم مجزا پر کنید.</p>
+
+                <form class="rf" id="repairForm" novalidate
+                      data-endpoint="/index.php?rest_route=/rockman/v1/repairs">
+
+                    <div class="rf__field">
+                        <label class="rf__label" for="rfName">نام و نام خانوادگی</label>
+                        <input class="rf__input" id="rfName" name="name" type="text" autocomplete="name" maxlength="100" required>
+                        <p class="rf__error" data-error-for="name"></p>
+                    </div>
+
+                    <div class="rf__field">
+                        <label class="rf__label" for="rfBrand">برند کفش</label>
+                        <select class="rf__input rf__select" id="rfBrand" name="brand" required>
+                            <option value="" selected disabled>انتخاب کنید</option>
+                            <option value="راکمن">راکمن</option>
+                            <option value="لس پورتیوا">لس پورتیوا</option>
+                            <option value="اسکارپا">اسکارپا</option>
+                            <option value="لاوان">لاوان</option>
+                            <option value="فایو تن">فایو تن</option>
+                            <option value="اکان">اکان</option>
+                            <option value="تنایا">تنایا</option>
+                            <option value="ایولو">ایولو</option>
+                            <option value="رد چیلیز">رد چیلیز</option>
+                            <option value="دیگر">دیگر</option>
+                        </select>
+                        <p class="rf__error" data-error-for="brand"></p>
+                    </div>
+
+                    <div class="rf__field" id="rfBrandOtherWrap" hidden>
+                        <label class="rf__label" for="rfBrandOther">مارک کفش خود را بنویسید</label>
+                        <input class="rf__input" id="rfBrandOther" name="brand_other" type="text" maxlength="100">
+                        <p class="rf__error" data-error-for="brand_other"></p>
+                    </div>
+
+                    <div class="rf__field" id="rfModelWrap">
+                        <label class="rf__label" for="rfModel">مدل کفش</label>
+                        <select class="rf__input rf__select" id="rfModel" name="model" disabled>
+                            <option value="" selected disabled>ابتدا برند کفش را انتخاب کنید</option>
+                        </select>
+                        <p class="rf__error" data-error-for="model"></p>
+                    </div>
+
+                    <div class="rf__field" id="rfModelOtherWrap" hidden>
+                        <label class="rf__label" for="rfModelOther">مدل کفش خود را بنویسید</label>
+                        <input class="rf__input" id="rfModelOther" name="model_other" type="text" maxlength="100">
+                        <p class="rf__error" data-error-for="model_other"></p>
+                    </div>
+
+                    <div class="rf__field">
+                        <label class="rf__label" for="rfIssues">مشکلات کفش</label>
+                        <textarea class="rf__input rf__textarea" id="rfIssues" name="issues" rows="5" required
+                                  placeholder="مثلا: سوراخ شدن پنجه، تعویض زیره، ..."></textarea>
+                        <div class="rf__meta">
+                            <p class="rf__error" data-error-for="issues"></p>
+                            <span class="rf__count" id="rfIssuesCount">۰ / ۲۰۰ کلمه</span>
+                        </div>
+                    </div>
+
+                    <div class="rf__field">
+                        <label class="rf__label" for="rfPhone">شماره تماس</label>
+                        <input class="rf__input rf__input--ltr" id="rfPhone" name="phone" type="tel" inputmode="tel"
+                               autocomplete="tel" maxlength="20" placeholder="09xxxxxxxxx" required>
+                        <p class="rf__error" data-error-for="phone"></p>
+                    </div>
+
+                    <fieldset class="rf__field rf__fieldset">
+                        <legend class="rf__label">محل تحویل <span class="rf__hint">(جایی که کفش را تحویل داده اید و از همانجا هم تحویل خواهید گرفت)</span></legend>
+                        <div class="rf__choices">
+                            <label class="rf__choice">
+                                <input type="radio" name="delivery" value="بلدرلند">
+                                <span>دهکده ورزشی بلدرلند</span>
+                            </label>
+                            <label class="rf__choice">
+                                <input type="radio" name="delivery" value="آدرس من">
+                                <span>آدرس من</span>
+                            </label>
+                        </div>
+                        <p class="rf__error" data-error-for="delivery"></p>
+                    </fieldset>
+
+                    <div class="rf__field" id="rfAddressWrap" hidden>
+                        <label class="rf__label" for="rfAddress">آدرس</label>
+                        <textarea class="rf__input rf__textarea" id="rfAddress" name="address" rows="3" maxlength="500" autocomplete="street-address"></textarea>
+                        <p class="rf__error" data-error-for="address"></p>
+                    </div>
+
+                    <!-- Honeypot: hidden from people, bots tend to fill it -->
+                    <div class="rf__hp" aria-hidden="true">
+                        <label for="rfWebsite">Website</label>
+                        <input id="rfWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <p class="rf__error rf__error--form" id="rfFormError" role="alert"></p>
+
+                    <button class="cta__btn rf__submit" type="submit" id="rfSubmit">ثبت سفارش تعمیر</button>
+                </form>
+            </div>
+
+            <!-- Success view -->
+            <div class="repair__view repair__success" id="repairSuccessView" hidden tabindex="-1">
+                <div class="repair__check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <p class="repair__success-msg">با تشکر سفارش تعمیر کفش شما ثبت گردید. لطفا کد زیر را به صورت بزرگ و خوانا در هر ۲ جفت کفش خود یادداشت کرده و کد را نزد خود نگه دارید. این کد، کد یکتای سفارش شما میباشد و در فرایند پیگیری سفارش شما استفاده خواهد شد.</p>
+                <div class="repair__code" id="repairCode" dir="ltr"></div>
+                <button class="cta__btn cta__btn--ghost" type="button" id="repairNew">ثبت سفارش جدید</button>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="repair-models.js?v=1"></script>
+    <script src="repair.js?v=1"></script>
+</body>
+</html>

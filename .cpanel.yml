@@ -2,6 +2,8 @@
 deployment:
   tasks:
     - /bin/mkdir -p /home/rockmanshoescom/public_html/assets /home/rockmanshoescom/public_html/Font
-    - /bin/cp -f index.html style.css script.js /home/rockmanshoescom/public_html/
+    - /bin/cp -f index.html style.css script.js repair.html repair.css repair.js repair-models.js /home/rockmanshoescom/public_html/
     - /bin/cp -Rf assets/. /home/rockmanshoescom/public_html/assets/
     - /bin/cp -Rf Font/. /home/rockmanshoescom/public_html/Font/
+    - /bin/mkdir -p /home/rockmanshoescom/public_html/wp-content/plugins/rockman-repairs
+    - /bin/cp -Rf wp-plugin/rockman-repairs/. /home/rockmanshoescom/public_html/wp-content/plugins/rockman-repairs/

@@ -1,0 +1,352 @@
+/* ============================================================================
+   Repair page (repair.html). Loaded after style.css: reuses its fonts, navbar,
+   buttons and hero wordmark positions. The hero backdrop is fixed to the
+   viewport (one "slide"), and the form card scrolls over it when it is taller
+   than the screen.
+   ========================================================================== */
+
+/* Navbar: only 3 links, so the centre menu fits on every width — no hamburger. */
+.nav__spacer { justify-self: end; width: 1px; }
+
+@media (max-width: 1024px) {
+    .repair-page .nav__menu {
+        position: static;
+        width: auto;
+        height: auto;
+        flex-direction: row;
+        gap: 18px;
+        padding: 0;
+        background: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        overflow: visible;
+    }
+    .repair-page .nav__link {
+        padding: 8px 0;
+        font-size: 15px;
+        border-bottom: none;
+    }
+    .nav__spacer { display: none; }
+}
+
+/* ---- Fixed backdrop: the hero slide ---- */
+.repair__bg {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100dvh;
+    background: #041d30 url("assets/bc1.png") center / cover no-repeat;
+    overflow: hidden;
+    z-index: 0;
+}
+
+/* Same entrance glide as the home page hero */
+.repair__bg .mountain,
+.repair__bg .omega,
+.repair__bg .born,
+.repair__bg .rockman {
+    animation-duration: 1.4s;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    animation-fill-mode: both;
+}
+.repair__bg .mountain { animation-name: inFromTop; }
+.repair__bg .omega,
+.repair__bg .born { animation-name: inFromLeft; animation-delay: 0.2s; }
+.repair__bg .rockman { animation-name: inFromRight; animation-delay: 0.2s; }
+
+.repair-page .born { z-index: 1; }
+
+/* ---- Foreground: form card ---- */
+.repair {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 110px 20px 48px;
+    font-family: "PelakFA", sans-serif;
+    color: #ffffff;
+}
+
+.repair__card {
+    width: 100%;
+    max-width: 560px;
+    padding: 36px 36px 32px;
+    border-radius: 24px;
+    background: rgba(4, 29, 48, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(3, 20, 36, 0.55);
+    animation: inFromBottom 1.2s cubic-bezier(0.33, 1, 0.68, 1) 0.35s both;
+}
+
+.repair__title {
+    font-weight: 900;
+    font-size: 30px;
+    line-height: 1.3;
+}
+
+.repair__lead {
+    margin-top: 10px;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---- Form ---- */
+.rf {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.rf__field[hidden] { display: none; }
+
+.rf__fieldset {
+    border: none;
+    padding: 0;
+    min-width: 0;
+}
+
+.rf__label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.rf__hint {
+    font-weight: 500;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.rf__input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    font-family: "PelakFA", sans-serif;
+    font-size: 16px; /* 16px stops iOS zooming on focus */
+    font-weight: 500;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rf__input::placeholder { color: rgba(255, 255, 255, 0.38); }
+
+.rf__input:focus {
+    border-color: var(--brand-lite);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(102, 198, 245, 0.22);
+}
+
+.rf__input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.rf__input--ltr {
+    direction: ltr;
+    text-align: right;
+    font-family: "Pelak", sans-serif; /* Latin digits for the phone number */
+}
+
+.rf__textarea {
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.rf__select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    padding-left: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+    background-size: 18px;
+}
+
+/* Native option lists render on a light sheet in most browsers */
+.rf__select option {
+    color: #041d30;
+    background: #ffffff;
+}
+
+.rf__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rf__choice {
+    flex: 1 1 200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.rf__choice input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--brand-lite);
+    cursor: pointer;
+}
+
+.rf__choice:has(input:checked) {
+    border-color: var(--brand-lite);
+    background: rgba(102, 198, 245, 0.16);
+}
+
+.rf__choice:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px rgba(102, 198, 245, 0.3);
+}
+
+.rf__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.rf__count {
+    flex: none;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.rf__count--over { color: #ff9b9b; }
+
+.rf__error {
+    min-height: 0;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ff9b9b;
+}
+
+.rf__error:empty { display: none; }
+
+.rf__field--invalid .rf__input,
+.rf__field--invalid .rf__choice {
+    border-color: #ff8080;
+}
+
+.rf__error--form { text-align: center; }
+
+.rf__submit {
+    width: 100%;
+    margin-top: 6px;
+    border: none;
+}
+
+.rf__submit:disabled {
+    opacity: 0.7;
+    cursor: progress;
+    transform: none;
+}
+
+/* Honeypot: visually hidden, not display:none (some bots skip hidden inputs).
+   Clipped in place — an off-screen offset would widen the RTL page. */
+.rf__hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---- Success ---- */
+.repair__success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+    outline: none;
+}
+
+.repair__success[hidden] { display: none; }
+
+.repair__check {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(102, 198, 245, 0.18);
+    color: var(--brand-lite);
+}
+
+.repair__check svg { width: 32px; height: 32px; }
+
+.repair__success-msg {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 2;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.repair__code {
+    font-family: "PelakFA", sans-serif;
+    font-weight: 900;
+    font-size: 64px;
+    line-height: 1.1;
+    letter-spacing: 0.12em;
+    padding: 14px 28px;
+    border-radius: 18px;
+    background: #ffffff;
+    color: var(--brand-deep);
+    box-shadow: 0 16px 40px rgba(3, 20, 36, 0.4);
+    user-select: all;
+}
+
+@media (max-width: 768px) {
+    .repair { padding: 96px 14px 32px; align-items: flex-start; }
+    .repair__card { padding: 26px 20px 24px; border-radius: 20px; }
+    .repair__title { font-size: 24px; }
+    .repair__lead { font-size: 14px; }
+    .repair__code { font-size: 46px; padding: 12px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .repair__bg .mountain,
+    .repair__bg .omega,
+    .repair__bg .born,
+    .repair__bg .rockman,
+    .repair__card { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .repair__card {
+        background: rgba(4, 29, 48, 0.95);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}

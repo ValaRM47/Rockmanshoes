@@ -204,6 +204,14 @@
         window.scrollTo({ top: y, behavior: navScrollBehavior });
     };
 
+    // Deep link from other pages (e.g. repair.html "امگا"): open on the OMEGA slide.
+    if (window.location.hash === '#omega') {
+        window.addEventListener('load', function () {
+            window.scrollTo(0, 0);
+            window.rockmanGoToSlide(2);
+        });
+    }
+
     // Mobile hamburger: toggle the dropdown menu.
     const nav = document.querySelector('.nav');
     const navToggle = document.querySelector('.nav__toggle');
