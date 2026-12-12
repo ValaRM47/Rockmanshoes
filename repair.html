@@ -7,7 +7,7 @@
     <title>ثبت تعمیرات کفش | راکمن</title>
 
     <link rel="stylesheet" href="style.css?v=8">
-    <link rel="stylesheet" href="repair.css?v=1">
+    <link rel="stylesheet" href="repair.css?v=2">
 </head>
 
 <body class="repair-page">
@@ -57,7 +57,6 @@
                             <option value="راکمن">راکمن</option>
                             <option value="لس پورتیوا">لس پورتیوا</option>
                             <option value="اسکارپا">اسکارپا</option>
-                            <option value="لاوان">لاوان</option>
                             <option value="فایو تن">فایو تن</option>
                             <option value="اکان">اکان</option>
                             <option value="تنایا">تنایا</option>
@@ -113,17 +112,16 @@
                                 <span>دهکده ورزشی بلدرلند</span>
                             </label>
                             <label class="rf__choice">
-                                <input type="radio" name="delivery" value="آدرس من">
-                                <span>آدرس من</span>
+                                <input type="radio" name="delivery" value="تیپاکس">
+                                <span>تیپاکس</span>
                             </label>
                         </div>
                         <p class="rf__error" data-error-for="delivery"></p>
                     </fieldset>
 
-                    <div class="rf__field" id="rfAddressWrap" hidden>
-                        <label class="rf__label" for="rfAddress">آدرس</label>
-                        <textarea class="rf__input rf__textarea" id="rfAddress" name="address" rows="3" maxlength="500" autocomplete="street-address"></textarea>
-                        <p class="rf__error" data-error-for="address"></p>
+                    <div class="rf__notice" id="rfTipaxNotice" role="status" hidden>
+                        <p>لطفا کفش خود را با تیپاکس به آدرس زیر ارسال نمایید:</p>
+                        <p class="rf__notice-addr">تهران- شهر قدس - تیپاکس عوارضی - به نام روحانی (<span dir="ltr">۰۹۳۹۲۳۰۶۰۱۸</span>)</p>
                     </div>
 
                     <!-- Honeypot: hidden from people, bots tend to fill it -->
@@ -151,7 +149,7 @@
         </section>
     </main>
 
-    <script src="repair-models.js?v=1"></script>
-    <script src="repair.js?v=1"></script>
+    <script src="repair-models.js?v=2"></script>
+    <script src="repair.js?v=2"></script>
 </body>
 </html>

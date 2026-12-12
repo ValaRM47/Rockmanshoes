@@ -19,11 +19,11 @@ final class Rockman_Repairs {
 	const MAX_WORDS = 200;
 
 	/** Brands offered by the form (anything else must come in as «دیگر»). */
-	const BRANDS = array( 'راکمن', 'لس پورتیوا', 'اسکارپا', 'لاوان', 'فایو تن', 'اکان', 'تنایا', 'ایولو', 'رد چیلیز' );
+	const BRANDS = array( 'راکمن', 'لس پورتیوا', 'اسکارپا', 'فایو تن', 'اکان', 'تنایا', 'ایولو', 'رد چیلیز' );
 
 	const DELIVERY = array(
 		'بلدرلند' => 'دهکده ورزشی بلدرلند',
-		'آدرس من' => 'آدرس من',
+		'تیپاکس'  => 'تیپاکس',
 	);
 
 	const STATUSES = array(
@@ -42,7 +42,6 @@ final class Rockman_Repairs {
 		'issues'   => 'مشکلات کفش',
 		'phone'    => 'شماره تماس',
 		'delivery' => 'محل تحویل',
-		'address'  => 'آدرس',
 	);
 
 	public static function init() {
@@ -198,7 +197,6 @@ final class Rockman_Repairs {
 		$issues   = sanitize_textarea_field( $get( 'issues' ) );
 		$phone    = self::normalize_phone( $get( 'phone' ) );
 		$delivery = $get( 'delivery' );
-		$address  = sanitize_textarea_field( $get( 'address' ) );
 
 		if ( mb_strlen( $name ) < 3 || mb_strlen( $name ) > 100 ) {
 			return self::error( 'لطفا نام و نام خانوادگی خود را وارد کنید.' );
@@ -219,14 +217,6 @@ final class Rockman_Repairs {
 		if ( ! isset( self::DELIVERY[ $delivery ] ) ) {
 			return self::error( 'لطفا محل تحویل را انتخاب کنید.' );
 		}
-		if ( 'آدرس من' === $delivery ) {
-			if ( mb_strlen( $address ) < 10 || mb_strlen( $address ) > 500 ) {
-				return self::error( 'لطفا آدرس کامل خود را بنویسید.' );
-			}
-		} else {
-			$address = '';
-		}
-
 		$code = self::unique_code();
 		if ( ! $code ) {
 			return self::error( 'خطای سرور. لطفا دوباره تلاش کنید.', 500 );
@@ -245,7 +235,6 @@ final class Rockman_Repairs {
 					'issues'       => $issues,
 					'phone'        => $phone,
 					'delivery'     => self::DELIVERY[ $delivery ],
-					'address'      => $address,
 					'status'       => 'received',
 					'submitted_ip' => self::client_ip(),
 				),
@@ -365,9 +354,6 @@ final class Rockman_Repairs {
 		echo '<table class="widefat striped" style="border:0"><tbody>';
 		foreach ( self::FIELDS as $key => $label ) {
 			$val = get_post_meta( $post->ID, $key, true );
-			if ( 'address' === $key && '' === $val ) {
-				continue;
-			}
 			if ( 'phone' === $key ) {
 				$out = '<a href="tel:' . esc_attr( $val ) . '" dir="ltr">' . esc_html( $val ) . '</a>';
 			} elseif ( 'code' === $key ) {

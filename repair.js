@@ -22,8 +22,7 @@
     const issues = $('rfIssues');
     const issuesCount = $('rfIssuesCount');
     const phone = $('rfPhone');
-    const addressWrap = $('rfAddressWrap');
-    const address = $('rfAddress');
+    const tipaxNotice = $('rfTipaxNotice');
     const submitBtn = $('rfSubmit');
     const formError = $('rfFormError');
     const formView = $('repairFormView');
@@ -102,7 +101,7 @@
     form.querySelectorAll('input[name="delivery"]').forEach(function (r) {
         r.addEventListener('change', function () {
             clearError('delivery');
-            show(addressWrap, form.elements.delivery.value === 'آدرس من', address);
+            tipaxNotice.hidden = form.elements.delivery.value !== 'تیپاکس';
         });
     });
 
@@ -155,7 +154,6 @@
 
         const delivery = form.elements.delivery.value;
         if (!delivery) errors.delivery = 'لطفا محل تحویل را انتخاب کنید.';
-        if (delivery === 'آدرس من' && v(address).length < 10) errors.address = 'لطفا آدرس کامل خود را بنویسید.';
 
         Object.keys(errors).forEach(function (k) { setError(k, errors[k]); });
         return errors;
@@ -183,7 +181,6 @@
             issues: issues.value.trim(),
             phone: normalizePhone(phone.value),
             delivery: form.elements.delivery.value,
-            address: address.value.trim(),
             website: form.elements.website.value // honeypot
         };
 
@@ -235,7 +232,7 @@
         modelWrap.hidden = false;
         show(brandOtherWrap, false, brandOther);
         show(modelOtherWrap, false, modelOther);
-        show(addressWrap, false, address);
+        tipaxNotice.hidden = true;
         updateCount();
         successView.hidden = true;
         formView.hidden = false;

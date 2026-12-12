@@ -271,6 +271,25 @@
     transform: none;
 }
 
+/* Tipax shipping instructions (shown when تیپاکس is chosen) */
+.rf__notice {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(102, 198, 245, 0.14);
+    border: 1px solid rgba(102, 198, 245, 0.45);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.9;
+}
+
+.rf__notice[hidden] { display: none; }
+
+.rf__notice-addr {
+    margin-top: 4px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
 /* Honeypot: visually hidden, not display:none (some bots skip hidden inputs).
    Clipped in place — an off-screen offset would widen the RTL page. */
 .rf__hp {
