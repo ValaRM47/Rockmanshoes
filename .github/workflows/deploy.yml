@@ -37,7 +37,49 @@ jobs:
           cp -R wp-plugin/rockman-repairs/. dist/wp-content/plugins/rockman-repairs/
           find dist -type f | sort
 
-      - name: Upload over FTPS
+      # The host sometimes refuses connections from abroad for a few minutes,
+      # so the upload is tried up to 3 times, 2 minutes apart.
+      - name: Upload over FTPS (try 1)
+        id: ftp1
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps # encrypted; change to "ftp" only if the host has no TLS
+          port: 21
+          local-dir: ./dist/
+          server-dir: ./ # the FTP account's home directory (public_html)
+          state-name: .rockman-deploy-state.json
+
+      - name: Wait before retrying
+        if: steps.ftp1.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload over FTPS (try 2)
+        id: ftp2
+        if: steps.ftp1.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps # encrypted; change to "ftp" only if the host has no TLS
+          port: 21
+          local-dir: ./dist/
+          server-dir: ./ # the FTP account's home directory (public_html)
+          state-name: .rockman-deploy-state.json
+
+      - name: Wait before the last try
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload over FTPS (try 3)
+        id: ftp3
+        if: steps.ftp1.outcome == 'failure' && steps.ftp2.outcome == 'failure'
+        continue-on-error: false
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
