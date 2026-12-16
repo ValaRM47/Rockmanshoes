@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Rockman Repairs (تعمیرات)
  * Description: Stores shoe-repair orders sent from repair.html and lists them under the «تعمیرات» menu in the dashboard.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      Rockman
  * Text Domain: rockman-repairs
  * Requires PHP: 7.4
@@ -17,6 +17,15 @@ final class Rockman_Repairs {
 	const POST_TYPE = 'rockman_repair';
 	const REST_NS   = 'rockman/v1';
 	const MAX_WORDS = 200;
+
+	/** Optional shoe photos: up to 3, each under 2 MB. */
+	const MAX_PHOTOS      = 3;
+	const MAX_PHOTO_BYTES = 2097152; // 2 MB
+	const PHOTO_MIMES     = array(
+		'jpg|jpeg|jpe' => 'image/jpeg',
+		'png'          => 'image/png',
+		'webp'         => 'image/webp',
+	);
 
 	/** Brands offered by the form (anything else must come in as «دیگر»). */
 	const BRANDS = array( 'راکمن', 'لس پورتیوا', 'اسکارپا', 'فایو تن', 'اکان', 'تنایا', 'ایولو', 'رد چیلیز' );
@@ -42,11 +51,13 @@ final class Rockman_Repairs {
 		'issues'   => 'مشکلات کفش',
 		'phone'    => 'شماره تماس',
 		'delivery' => 'محل تحویل',
+		'photos'   => 'تصاویر کفش',
 	);
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_post_type' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+		add_action( 'before_delete_post', array( __CLASS__, 'delete_photos' ) );
 
 		if ( is_admin() ) {
 			add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
@@ -169,6 +180,96 @@ final class Rockman_Repairs {
 		return null;
 	}
 
+	/**
+	 * Turn PHP's photos[] upload structure (name[], tmp_name[], ...) into a
+	 * list of single-file arrays, skipping empty slots.
+	 */
+	private static function uploaded_photos( WP_REST_Request $req ) {
+		$files = $req->get_file_params();
+		if ( empty( $files['photos'] ) || ! is_array( $files['photos'] ) ) {
+			return array();
+		}
+		$f   = $files['photos'];
+		$out = array();
+		if ( is_array( $f['name'] ) ) {
+			foreach ( array_keys( $f['name'] ) as $i ) {
+				if ( UPLOAD_ERR_NO_FILE === (int) $f['error'][ $i ] ) {
+					continue;
+				}
+				$out[] = array(
+					'name'     => $f['name'][ $i ],
+					'type'     => $f['type'][ $i ],
+					'tmp_name' => $f['tmp_name'][ $i ],
+					'error'    => (int) $f['error'][ $i ],
+					'size'     => (int) $f['size'][ $i ],
+				);
+			}
+		} elseif ( UPLOAD_ERR_NO_FILE !== (int) $f['error'] ) {
+			$out[] = $f;
+		}
+		return $out;
+	}
+
+	/** Returns an error message, or '' when every photo is acceptable. */
+	private static function check_photos( array $photos ) {
+		if ( count( $photos ) > self::MAX_PHOTOS ) {
+			return 'حداکثر ۳ تصویر می‌توانید ارسال کنید.';
+		}
+		foreach ( $photos as $file ) {
+			if ( in_array( $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) || $file['size'] >= self::MAX_PHOTO_BYTES ) {
+				return 'حجم هر تصویر باید کمتر از ۲ مگابایت باشد.';
+			}
+			if ( UPLOAD_ERR_OK !== $file['error'] || ! is_readable( $file['tmp_name'] ) ) {
+				return 'بارگذاری تصویر انجام نشد. لطفا دوباره تلاش کنید.';
+			}
+			// Check the real file contents, not just the name the browser sent.
+			$check = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'], self::PHOTO_MIMES );
+			if ( empty( $check['type'] ) || false === @getimagesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+				return 'فقط تصاویر JPG، PNG یا WEBP قابل ارسال هستند.';
+			}
+		}
+		return '';
+	}
+
+	/** Saves the photos to the Media Library, attached to the order. Returns attachment IDs or WP_Error. */
+	private static function save_photos( array $photos, $post_id, $code ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		$ids = array();
+		foreach ( $photos as $n => $file ) {
+			$check        = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'], self::PHOTO_MIMES );
+			$file['name'] = 'repair-' . $code . '-' . ( $n + 1 ) . '.' . $check['ext'];
+			$id           = media_handle_sideload(
+				$file,
+				$post_id,
+				'سفارش تعمیر ' . $code . ' — تصویر ' . ( $n + 1 ),
+				array( 'post_author' => 0 )
+			);
+			if ( is_wp_error( $id ) ) {
+				foreach ( $ids as $done ) {
+					wp_delete_attachment( $done, true );
+				}
+				return $id;
+			}
+			$ids[] = $id;
+		}
+		return $ids;
+	}
+
+	/** Deleting an order permanently also deletes its photos. */
+	public static function delete_photos( $post_id ) {
+		if ( self::POST_TYPE !== get_post_type( $post_id ) ) {
+			return;
+		}
+		foreach ( (array) get_post_meta( $post_id, 'photos', true ) as $id ) {
+			if ( $id ) {
+				wp_delete_attachment( (int) $id, true );
+			}
+		}
+	}
+
 	public static function handle_submit( WP_REST_Request $req ) {
 		$p = $req->get_json_params();
 		if ( ! is_array( $p ) ) {
@@ -217,6 +318,11 @@ final class Rockman_Repairs {
 		if ( ! isset( self::DELIVERY[ $delivery ] ) ) {
 			return self::error( 'لطفا محل تحویل را انتخاب کنید.' );
 		}
+		$photos      = self::uploaded_photos( $req );
+		$photo_error = self::check_photos( $photos );
+		if ( '' !== $photo_error ) {
+			return self::error( $photo_error );
+		}
 		$code = self::unique_code();
 		if ( ! $code ) {
 			return self::error( 'خطای سرور. لطفا دوباره تلاش کنید.', 500 );
@@ -246,6 +352,15 @@ final class Rockman_Repairs {
 			return self::error( 'ثبت سفارش انجام نشد. لطفا دوباره تلاش کنید.', 500 );
 		}
 
+		if ( $photos ) {
+			$ids = self::save_photos( $photos, $post_id, $code );
+			if ( is_wp_error( $ids ) ) {
+				wp_delete_post( $post_id, true ); // no half-saved orders
+				return self::error( 'ذخیره تصاویر انجام نشد. لطفا دوباره تلاش کنید یا بدون تصویر ارسال کنید.', 500 );
+			}
+			update_post_meta( $post_id, 'photos', $ids );
+		}
+
 		set_transient( $ip_key, $hits + 1, 10 * MINUTE_IN_SECONDS );
 
 		return new WP_REST_Response( array( 'code' => $code ), 201 );
@@ -262,6 +377,7 @@ final class Rockman_Repairs {
 			'shoe'     => 'کفش',
 			'phone'    => 'شماره تماس',
 			'delivery' => 'محل تحویل',
+			'photos'   => 'تصاویر',
 			'status'   => 'وضعیت',
 			'date'     => $cols['date'],
 		);
@@ -281,6 +397,10 @@ final class Rockman_Repairs {
 				break;
 			case 'delivery':
 				echo esc_html( get_post_meta( $post_id, 'delivery', true ) );
+				break;
+			case 'photos':
+				$ids = array_filter( (array) get_post_meta( $post_id, 'photos', true ) );
+				echo $ids ? esc_html( count( $ids ) ) : '—';
 				break;
 			case 'status':
 				$s = get_post_meta( $post_id, 'status', true );
@@ -354,7 +474,20 @@ final class Rockman_Repairs {
 		echo '<table class="widefat striped" style="border:0"><tbody>';
 		foreach ( self::FIELDS as $key => $label ) {
 			$val = get_post_meta( $post->ID, $key, true );
-			if ( 'phone' === $key ) {
+			if ( 'photos' === $key ) {
+				$ids = array_filter( (array) $val );
+				if ( ! $ids ) {
+					continue;
+				}
+				$out = '';
+				foreach ( $ids as $id ) {
+					$full = wp_get_attachment_url( $id );
+					if ( $full ) {
+						$out .= '<a href="' . esc_url( $full ) . '" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 6px 6px">'
+							. wp_get_attachment_image( $id, 'thumbnail', false, array( 'style' => 'border-radius:6px;display:block' ) ) . '</a>';
+					}
+				}
+			} elseif ( 'phone' === $key ) {
 				$out = '<a href="tel:' . esc_attr( $val ) . '" dir="ltr">' . esc_html( $val ) . '</a>';
 			} elseif ( 'code' === $key ) {
 				$out = '<strong style="font-size:20px;letter-spacing:2px">' . esc_html( $val ) . '</strong>';

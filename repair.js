@@ -10,6 +10,9 @@
     const MODELS = window.ROCKMAN_REPAIR_MODELS || {};
     const OTHER = 'دیگر';
     const MAX_WORDS = 200;
+    const MAX_PHOTOS = 3;
+    const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
+    const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
     const $ = function (id) { return document.getElementById(id); };
     const brand = $('rfBrand');
@@ -23,6 +26,10 @@
     const issuesCount = $('rfIssuesCount');
     const phone = $('rfPhone');
     const tipaxNotice = $('rfTipaxNotice');
+    const photosInput = $('rfPhotos');
+    const uploadBox = $('rfUpload');
+    const thumbs = $('rfThumbs');
+    let photos = []; // File objects chosen so far (max 3)
     const submitBtn = $('rfSubmit');
     const formError = $('rfFormError');
     const formView = $('repairFormView');
@@ -117,6 +124,52 @@
         if (e.target.name) clearError(e.target.name);
     });
 
+    /* ---------- photos (optional, up to 3, each < 2 MB) ---------- */
+    function renderThumbs() {
+        thumbs.querySelectorAll('img').forEach(function (img) { URL.revokeObjectURL(img.src); });
+        thumbs.innerHTML = '';
+        photos.forEach(function (file, i) {
+            const li = document.createElement('li');
+            li.className = 'rf__thumb';
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.alt = 'تصویر ' + toFaDigits(i + 1);
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = '×';
+            del.setAttribute('aria-label', 'حذف تصویر ' + toFaDigits(i + 1));
+            del.addEventListener('click', function () {
+                photos.splice(i, 1);
+                clearError('photos');
+                renderThumbs();
+            });
+            li.appendChild(img);
+            li.appendChild(del);
+            thumbs.appendChild(li);
+        });
+        uploadBox.classList.toggle('rf__upload--full', photos.length >= MAX_PHOTOS);
+    }
+
+    photosInput.addEventListener('change', function () {
+        clearError('photos');
+        const problems = [];
+        Array.prototype.forEach.call(photosInput.files, function (file) {
+            if (PHOTO_TYPES.indexOf(file.type) < 0) {
+                problems.push('«' + file.name + '» تصویر نیست (فقط JPG، PNG یا WEBP).');
+            } else if (file.size >= MAX_PHOTO_BYTES) {
+                problems.push('حجم «' + file.name + '» بیشتر از ۲ مگابایت است.');
+            } else if (photos.length >= MAX_PHOTOS) {
+                problems.push('حداکثر ' + toFaDigits(MAX_PHOTOS) + ' تصویر می‌توانید ارسال کنید.');
+            } else {
+                photos.push(file);
+            }
+        });
+        photosInput.value = ''; // allow picking the same file again after removing it
+        // keep unique messages only
+        if (problems.length) setError('photos', problems.filter(function (m, i) { return problems.indexOf(m) === i; }).join(' '));
+        renderThumbs();
+    });
+
     /* ---------- validation ---------- */
     function errorEl(name) { return form.querySelector('[data-error-for="' + name + '"]'); }
     function setError(name, msg) {
@@ -173,24 +226,23 @@
             return;
         }
 
-        const payload = {
-            name: form.elements.name.value.trim(),
-            brand: brand.value === OTHER ? brandOther.value.trim() : brand.value,
-            brand_is_other: brand.value === OTHER,
-            model: (modelOtherWrap.hidden ? model.value : modelOther.value).trim(),
-            issues: issues.value.trim(),
-            phone: normalizePhone(phone.value),
-            delivery: form.elements.delivery.value,
-            website: form.elements.website.value // honeypot
-        };
+        const payload = new FormData();
+        payload.append('name', form.elements.name.value.trim());
+        payload.append('brand', brand.value === OTHER ? brandOther.value.trim() : brand.value);
+        payload.append('brand_is_other', brand.value === OTHER ? '1' : '0');
+        payload.append('model', (modelOtherWrap.hidden ? model.value : modelOther.value).trim());
+        payload.append('issues', issues.value.trim());
+        payload.append('phone', normalizePhone(phone.value));
+        payload.append('delivery', form.elements.delivery.value);
+        payload.append('website', form.elements.website.value); // honeypot
+        photos.forEach(function (file) { payload.append('photos[]', file, file.name); });
 
         submitBtn.disabled = true;
         submitBtn.textContent = 'در حال ثبت...';
 
         fetch(form.getAttribute('data-endpoint'), {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: payload // multipart: the browser sets the Content-Type boundary
         })
             .then(function (res) {
                 return res.json().catch(function () { return {}; }).then(function (data) {
@@ -233,6 +285,9 @@
         show(brandOtherWrap, false, brandOther);
         show(modelOtherWrap, false, modelOther);
         tipaxNotice.hidden = true;
+        photos = [];
+        clearError('photos');
+        renderThumbs();
         updateCount();
         successView.hidden = true;
         formView.hidden = false;

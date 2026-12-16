@@ -7,7 +7,7 @@
     <title>ثبت تعمیرات کفش | راکمن</title>
 
     <link rel="stylesheet" href="style.css?v=8">
-    <link rel="stylesheet" href="repair.css?v=2">
+    <link rel="stylesheet" href="repair.css?v=3">
 </head>
 
 <body class="repair-page">
@@ -40,18 +40,19 @@
             <div class="repair__view" id="repairFormView">
                 <h1 class="repair__title" id="repairTitle">فرم ثبت تعمیرات کفش</h1>
                 <p class="repair__lead">لطفا اطلاعات زیر را به دقت وارد فرمایید. درصورتی که چند کفش برای تعمیر دارید، برای هر سفارش یک فرم مجزا پر کنید.</p>
+                <p class="repair__req-note"><span class="rf__req">*</span> پر کردن فیلدهای ستاره‌دار الزامی است.</p>
 
                 <form class="rf" id="repairForm" novalidate
                       data-endpoint="/index.php?rest_route=/rockman/v1/repairs">
 
                     <div class="rf__field">
-                        <label class="rf__label" for="rfName">نام و نام خانوادگی</label>
+                        <label class="rf__label" for="rfName">نام و نام خانوادگی <span class="rf__req" aria-hidden="true">*</span></label>
                         <input class="rf__input" id="rfName" name="name" type="text" autocomplete="name" maxlength="100" required>
                         <p class="rf__error" data-error-for="name"></p>
                     </div>
 
                     <div class="rf__field">
-                        <label class="rf__label" for="rfBrand">برند کفش</label>
+                        <label class="rf__label" for="rfBrand">برند کفش <span class="rf__req" aria-hidden="true">*</span></label>
                         <select class="rf__input rf__select" id="rfBrand" name="brand" required>
                             <option value="" selected disabled>انتخاب کنید</option>
                             <option value="راکمن">راکمن</option>
@@ -68,13 +69,13 @@
                     </div>
 
                     <div class="rf__field" id="rfBrandOtherWrap" hidden>
-                        <label class="rf__label" for="rfBrandOther">مارک کفش خود را بنویسید</label>
+                        <label class="rf__label" for="rfBrandOther">مارک کفش خود را بنویسید <span class="rf__req" aria-hidden="true">*</span></label>
                         <input class="rf__input" id="rfBrandOther" name="brand_other" type="text" maxlength="100">
                         <p class="rf__error" data-error-for="brand_other"></p>
                     </div>
 
                     <div class="rf__field" id="rfModelWrap">
-                        <label class="rf__label" for="rfModel">مدل کفش</label>
+                        <label class="rf__label" for="rfModel">مدل کفش <span class="rf__req" aria-hidden="true">*</span></label>
                         <select class="rf__input rf__select" id="rfModel" name="model" disabled>
                             <option value="" selected disabled>ابتدا برند کفش را انتخاب کنید</option>
                         </select>
@@ -82,13 +83,13 @@
                     </div>
 
                     <div class="rf__field" id="rfModelOtherWrap" hidden>
-                        <label class="rf__label" for="rfModelOther">مدل کفش خود را بنویسید</label>
+                        <label class="rf__label" for="rfModelOther">مدل کفش خود را بنویسید <span class="rf__req" aria-hidden="true">*</span></label>
                         <input class="rf__input" id="rfModelOther" name="model_other" type="text" maxlength="100">
                         <p class="rf__error" data-error-for="model_other"></p>
                     </div>
 
                     <div class="rf__field">
-                        <label class="rf__label" for="rfIssues">مشکلات کفش</label>
+                        <label class="rf__label" for="rfIssues">مشکلات کفش <span class="rf__req" aria-hidden="true">*</span></label>
                         <textarea class="rf__input rf__textarea" id="rfIssues" name="issues" rows="5" required
                                   placeholder="مثلا: سوراخ شدن پنجه، تعویض زیره، ..."></textarea>
                         <div class="rf__meta">
@@ -98,18 +99,29 @@
                     </div>
 
                     <div class="rf__field">
-                        <label class="rf__label" for="rfPhone">شماره تماس</label>
+                        <label class="rf__label" for="rfPhone">شماره تماس <span class="rf__req" aria-hidden="true">*</span></label>
                         <input class="rf__input rf__input--ltr" id="rfPhone" name="phone" type="tel" inputmode="tel"
                                autocomplete="tel" maxlength="20" placeholder="09xxxxxxxxx" required>
                         <p class="rf__error" data-error-for="phone"></p>
                     </div>
 
+                    <div class="rf__field">
+                        <label class="rf__label" for="rfPhotos">تصاویر کفش <span class="rf__hint">(اختیاری، حداکثر ۳ تصویر، هر تصویر کمتر از ۲ مگابایت)</span></label>
+                        <label class="rf__upload" id="rfUpload">
+                            <input id="rfPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                            <span>انتخاب تصویر</span>
+                        </label>
+                        <ul class="rf__thumbs" id="rfThumbs"></ul>
+                        <p class="rf__error" data-error-for="photos"></p>
+                    </div>
+
                     <fieldset class="rf__field rf__fieldset">
-                        <legend class="rf__label">محل تحویل <span class="rf__hint">(جایی که کفش را تحویل داده اید و از همانجا هم تحویل خواهید گرفت)</span></legend>
+                        <legend class="rf__label">محل تحویل <span class="rf__req" aria-hidden="true">*</span> <span class="rf__hint">(جایی که کفش را تحویل داده اید و از همانجا هم تحویل خواهید گرفت)</span></legend>
                         <div class="rf__choices">
                             <label class="rf__choice">
                                 <input type="radio" name="delivery" value="بلدرلند">
-                                <span>دهکده ورزشی بلدرلند</span>
+                                <span>دهکده ورزشی بلدرلند <span class="rf__hint">(مخصوص تهران)</span></span>
                             </label>
                             <label class="rf__choice">
                                 <input type="radio" name="delivery" value="تیپاکس">
@@ -149,7 +161,7 @@
         </section>
     </main>
 
-    <script src="repair-models.js?v=2"></script>
-    <script src="repair.js?v=2"></script>
+    <script src="repair-models.js?v=3"></script>
+    <script src="repair.js?v=3"></script>
 </body>
 </html>
