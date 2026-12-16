@@ -1,113 +1,113 @@
 /* ============================================================================
-   Brand -> model hierarchy for the repair form (repair.html), in Farsi.
+   Brand -> model hierarchy for the repair form (repair.html).
 
    Each brand key must match the brand <option> values in repair.html exactly.
    A brand with an empty list skips the model dropdown and shows a free-text
    field instead. Every non-empty list automatically gets a trailing "دیگر"
    option, so a customer whose model is not listed can still type it in.
 
-   Source: Climbing_shoes_after_2020.csv (Lavan excluded), transliterated to
-   Farsi; Rockman added by hand.
+   Source: Climbing_shoes_after_2020.csv (Lavan excluded); Rockman added by hand.
+   Brand and model names are kept in English.
    ========================================================================== */
 window.ROCKMAN_REPAIR_MODELS = {
-    'راکمن': [
-        'امگا'
+    'Rockman': [
+        "OMEGA"
     ],
-    'لس پورتیوا': [
-        'کوبو',                         // Kubo
-        'تی‌سی پرو',                    // TC Pro
-        'مانترا',                       // Mantra
-        'اسکواما وگان',                 // Skwama Vegan
-        'تارانتولا بولدر',              // Tarantula Boulder
-        'تارانتولا ان‌ام',              // Tarantula NM
-        'میسترال',                      // Mistral
-        'میورا وی‌اس',                  // Miura VS
-        'تی‌سی اکستریم',                // TC Extreme
-        'کاتانا',                       // Katana
-        'ماندالا',                      // Mandala
-        'فوتورا (۲۰۲۴)',                // Futura (2024)
-        'جینیوس',                       // Genius
-        'اوندرا کامپ',                  // Ondra Comp
-        'اسکواما لایت',                 // Skwama Lite
-        'سولوشن کامپ جونیور',           // Solution Comp JR
-        'هایپر ایزی',                   // HyperEZ
-        'تی‌ایکس ستر',                  // TX Setter
-        'سولوشن (نسخه جدید)',           // Solution (new version)
-        'سولوشن کامپ (نسخه جدید)'       // Solution Comp (new version)
+    'La Sportiva': [
+        "Kubo",
+        "TC Pro",
+        "Mantra",
+        "Skwama Vegan",
+        "Tarantula Boulder",
+        "Tarantula NM",
+        "Mistral",
+        "Miura VS",
+        "TC Extreme",
+        "Katana",
+        "Mandala",
+        "Futura (2024)",
+        "Genius",
+        "Ondra Comp",
+        "Skwama Lite",
+        "Solution Comp JR",
+        "HyperEZ",
+        "TX Setter",
+        "Solution (new version)",
+        "Solution Comp (new version)"
     ],
-    'اسکارپا': [
-        'بوستیک',                       // Boostic
-        'ماگو',                         // Mago
-        'اینستینکت اس',                 // Instinct S
-        'کوانتیکس اس‌اف',               // Quantix SF
-        'دراگو کید',                    // Drago Kid
-        'ویپور (بنددار)',               // Vapor (lace)
-        'ولوچه ال',                     // Veloce L
-        'ویپور اس',                     // Vapor S
-        'جنریتور',                      // Generator
-        'جنریتور مید',                  // Generator Mid
-        'آرپیا وی',                     // Arpia V
-        'جنریتور وی',                   // Generator V
-        'اوریجین وی‌اس',                // Origin VS
-        'فورس',                         // Force
-        'رفلکس وی‌اس',                  // Reflex VS
-        'بوستیک آر',                    // Boostic R
-        'دراگو ایکس‌تی',                // Drago XT
-        'ویپور وی ال‌وی',               // Vapor V LV
-        'فوریا ایر',                    // Furia Air
-        'ولوچه وی',                     // Veloce V
-        'هلیکس',                        // Helix
-        'بلک‌برد'                       // Blackbird
+    'Scarpa': [
+        "Boostic",
+        "Mago",
+        "Instinct S",
+        "Quantix SF",
+        "Drago Kid",
+        "Vapor (lace)",
+        "Veloce L",
+        "Vapor S",
+        "Generator",
+        "Generator Mid",
+        "Arpia V",
+        "Generator V",
+        "Origin VS",
+        "Force",
+        "Reflex VS",
+        "Boostic R",
+        "Drago XT",
+        "Vapor V LV",
+        "Furia Air",
+        "Veloce V",
+        "Helix",
+        "Blackbird"
     ],
-    'فایو تن': [
-        'های‌انگل پرو کامپتیشن',        // Hiangle Pro Competition
-        'کراو',                         // Crawe
-        'کیریگامی رنتال',               // Kirigami Rental
-        'نیاد × برین دد'                // NIAD x Brain Dead
+    'Five Ten': [
+        "Hiangle Pro Competition",
+        "Crawe",
+        "Kirigami Rental",
+        "NIAD x Brain Dead"
     ],
-    'اکان': [
-        'ادونسر کیو‌سی',                // Advancer QC
-        'سیگما',                        // Sigma
-        'آیریس',                        // Iris
-        'دایموند اس',                   // Diamond S
-        'جت اس',                        // Jett S
-        'جت کیو‌سی',                    // Jett QC
-        'جت ال‌یو',                     // Jett LU
-        'ریبیت',                        // Ribbit
-        'دایموند اس اچ‌وی'              // Diamond S HV
+    'Ocun': [
+        "Advancer QC",
+        "Sigma",
+        "Iris",
+        "Diamond S",
+        "Jett S",
+        "Jett QC",
+        "Jett LU",
+        "Ribbit",
+        "Diamond S HV"
     ],
-    'تنایا': [
-        'تانتا',                        // Tanta
-        'تانتا بنددار',                 // Tanta Laces
-        'ایندالو',                      // Indalo
-        'آروما'                         // Aruma
+    'Tenaya': [
+        "Tanta",
+        "Tanta Laces",
+        "Indalo",
+        "Aruma"
     ],
-    'ایولو': [
-        'گشیدو / گشیدو لیس',            // Geshido / Geshido Lace
-        'شمن',                          // Shaman
-        'شمن لیس',                      // Shaman Lace
-        'شمن پرو',                      // Shaman Pro
-        'یوسمیتی بام',                  // Yosemite Bum
-        'زنیست پرو',                    // Zenist Pro
-        'وی۶',                          // V6
-        'فانتوم پرو',                   // Phantom Pro
-        'شمن ۲اس',                      // Shaman 2S
-        'زنیست (۲۰۲۶)',                 // Zenist (2026)
-        'وی۶ (۲۰۲۶)',                   // V6 (2026)
-        'شمن ترنس'                      // Shaman Trance
+    'Evolv': [
+        "Geshido / Geshido Lace",
+        "Shaman",
+        "Shaman Lace",
+        "Shaman Pro",
+        "Yosemite Bum",
+        "Zenist Pro",
+        "V6",
+        "Phantom Pro",
+        "Shaman 2S",
+        "Zenist (2026)",
+        "V6 (2026)",
+        "Shaman Trance"
     ],
-    'رد چیلیز': [
-        'مگنت',                         // Magnet
-        'اسپیریت',                      // Spirit
-        'سنسور',                        // Sensor
-        'فیوژن',                        // Fusion
-        'ونتیک ایر لیس',                // Ventic Air Lace
-        'کلو',                          // Clue
-        'ونتیک ایر',                    // Ventic Air
-        'ولتاژ ایکس',                   // Voltage X
-        'ولتاژ (۳)',                    // Voltage (III)
-        'مگنت لیس',                     // Magnet Lace
-        'سیرکویت ۲',                    // Circuit II
-        'شارژر ۲'                       // Charger II
+    'Red Chili': [
+        "Magnet",
+        "Spirit",
+        "Sensor",
+        "Fusion",
+        "Ventic Air Lace",
+        "Clue",
+        "Ventic Air",
+        "Voltage X",
+        "Voltage (III)",
+        "Magnet Lace",
+        "Circuit II",
+        "Charger II"
     ]
 };

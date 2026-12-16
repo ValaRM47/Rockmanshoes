@@ -28,7 +28,7 @@ final class Rockman_Repairs {
 	);
 
 	/** Brands offered by the form (anything else must come in as «دیگر»). */
-	const BRANDS = array( 'راکمن', 'لس پورتیوا', 'اسکارپا', 'فایو تن', 'اکان', 'تنایا', 'ایولو', 'رد چیلیز' );
+	const BRANDS = array( 'Rockman', 'La Sportiva', 'Scarpa', 'Five Ten', 'Ocun', 'Tenaya', 'Evolv', 'Red Chili' );
 
 	const DELIVERY = array(
 		'بلدرلند' => 'دهکده ورزشی بلدرلند',
