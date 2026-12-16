@@ -1,0 +1,50 @@
+# Deploys the site to the host over FTPS whenever main changes.
+#
+# Uploads exactly what .cpanel.yml copies: the page files, assets/ and Font/
+# to public_html, and the WordPress plugin to wp-content/plugins. Only files
+# that changed since the last deploy are sent; WordPress's own files are
+# never touched.
+#
+# Needs three repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER    e.g. ftp.rockmanshoes.com
+#   FTP_USERNAME  the FTP account whose home directory is public_html
+#   FTP_PASSWORD  that account's password
+name: Deploy to website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+concurrency:
+  group: deploy-website
+  cancel-in-progress: false # never cut a running upload short
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Stage the files to upload (same set as .cpanel.yml)
+        run: |
+          set -euo pipefail
+          mkdir -p dist/wp-content/plugins/rockman-repairs
+          cp index.html style.css script.js repair.html repair.css repair.js repair-models.js dist/
+          cp -R assets Font dist/
+          cp -R wp-plugin/rockman-repairs/. dist/wp-content/plugins/rockman-repairs/
+          find dist -type f | sort
+
+      - name: Upload over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps # encrypted; change to "ftp" only if the host has no TLS
+          port: 21
+          local-dir: ./dist/
+          server-dir: ./ # the FTP account's home directory (public_html)
+          state-name: .rockman-deploy-state.json
