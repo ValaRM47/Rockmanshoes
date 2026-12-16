@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Rockman Repairs (تعمیرات)
  * Description: Stores shoe-repair orders sent from repair.html and lists them under the «تعمیرات» menu in the dashboard.
- * Version:     1.2.1
+ * Version:     1.2.2
  * Author:      Rockman
  * Text Domain: rockman-repairs
  * Requires PHP: 7.4
@@ -374,8 +374,8 @@ final class Rockman_Repairs {
 	/* ------------------------------------------------------------------ *
 	 * SMS (Melipayamak shared-line pattern API)
 	 *
-	 * Each order sends 3 messages with pattern args [name, model, code]:
-	 * one to the customer and one to each shop number. The API key is
+	 * Each order sends 3 messages: one to the customer (args [name, model,
+	 * code]) and one to each shop number (args [model, code, name]). The API key is
 	 * entered under تعمیرات → تنظیمات پیامک and stored in the database,
 	 * never in this file.
 	 * ------------------------------------------------------------------ */
@@ -412,11 +412,12 @@ final class Rockman_Repairs {
 		if ( empty( $settings['enabled'] ) || '' === $settings['api_key'] ) {
 			return;
 		}
-		$args       = array( $name, $model, (string) $code );
+		$customer_args = array( $name, $model, (string) $code ); // pattern 620657: name, model, code
+		$shop_args     = array( $model, (string) $code, $name ); // pattern 620659: model, code, name
 		$log   = array();
-		$log[] = self::sms_send( $settings, $customer_phone, $args, $settings['body_id'] );
+		$log[] = self::sms_send( $settings, $customer_phone, $customer_args, $settings['body_id'] );
 		foreach ( self::sms_admin_numbers( $settings ) as $to ) {
-			$log[] = self::sms_send( $settings, $to, $args, $settings['admin_body_id'] );
+			$log[] = self::sms_send( $settings, $to, $shop_args, $settings['admin_body_id'] );
 		}
 		update_post_meta( $post_id, 'sms_log', $log );
 	}
@@ -516,7 +517,7 @@ final class Rockman_Repairs {
 		?>
 		<div class="wrap">
 			<h1>تنظیمات پیامک سفارش تعمیر</h1>
-			<p>با هر سفارش ۳ پیامک ارسال می‌شود: یکی به مشتری (با الگوی مشتری) و یکی به هر شماره فروشگاه (با الگوی فروشگاه). متغیرهای الگو به ترتیب: نام، مدل کفش، کد سفارش.</p>
+			<p>با هر سفارش ۳ پیامک ارسال می‌شود: یکی به مشتری (با الگوی مشتری) و یکی به هر شماره فروشگاه (با الگوی فروشگاه). ترتیب متغیرها در الگوی مشتری: نام، مدل کفش، کد سفارش — در الگوی فروشگاه: مدل کفش، کد سفارش، نام.</p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'rockman_repairs_sms_group' ); ?>
 				<table class="form-table" role="presentation">
