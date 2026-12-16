@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Rockman Repairs (تعمیرات)
  * Description: Stores shoe-repair orders sent from repair.html and lists them under the «تعمیرات» menu in the dashboard.
- * Version:     1.1.0
+ * Version:     1.2.0
  * Author:      Rockman
  * Text Domain: rockman-repairs
  * Requires PHP: 7.4
@@ -60,6 +60,8 @@ final class Rockman_Repairs {
 		add_action( 'before_delete_post', array( __CLASS__, 'delete_photos' ) );
 
 		if ( is_admin() ) {
+			add_action( 'admin_menu', array( __CLASS__, 'sms_settings_menu' ) );
+			add_action( 'admin_init', array( __CLASS__, 'sms_register_setting' ) );
 			add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
 			add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'column_content' ), 10, 2 );
 			add_action( 'add_meta_boxes_' . self::POST_TYPE, array( __CLASS__, 'meta_boxes' ) );
@@ -363,7 +365,187 @@ final class Rockman_Repairs {
 
 		set_transient( $ip_key, $hits + 1, 10 * MINUTE_IN_SECONDS );
 
+		// The order is saved; an SMS failure is logged on the order, never shown to the customer.
+		self::send_order_sms( $post_id, $name, $model, $code, $phone );
+
 		return new WP_REST_Response( array( 'code' => $code ), 201 );
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * SMS (Melipayamak shared-line pattern API)
+	 *
+	 * Each order sends 3 messages with pattern args [name, model, code]:
+	 * one to the customer and one to each shop number. The API key is
+	 * entered under تعمیرات → تنظیمات پیامک and stored in the database,
+	 * never in this file.
+	 * ------------------------------------------------------------------ */
+	const SMS_OPTION   = 'rockman_repairs_sms';
+	const SMS_ENDPOINT = 'https://console.melipayamak.com/api/send/shared/';
+
+	private static function sms_settings() {
+		return wp_parse_args(
+			(array) get_option( self::SMS_OPTION, array() ),
+			array(
+				'enabled'       => 1,
+				'api_key'       => '',
+				'body_id'       => '620657',
+				'admin_numbers' => "09392306018\n09125123870",
+			)
+		);
+	}
+
+	/** Shop numbers from the settings, one per line (or comma separated). */
+	private static function sms_admin_numbers( $settings ) {
+		$out = array();
+		foreach ( preg_split( '/[\s,،]+/u', (string) $settings['admin_numbers'] ) as $n ) {
+			$n = self::normalize_phone( $n );
+			if ( preg_match( '/^0\d{10}$/', $n ) ) {
+				$out[] = $n;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	private static function send_order_sms( $post_id, $name, $model, $code, $customer_phone ) {
+		$settings = self::sms_settings();
+		if ( empty( $settings['enabled'] ) || '' === $settings['api_key'] ) {
+			return;
+		}
+		$args       = array( $name, $model, (string) $code );
+		$recipients = array_merge( array( $customer_phone ), self::sms_admin_numbers( $settings ) );
+
+		$log = array();
+		foreach ( $recipients as $to ) {
+			$log[] = self::sms_send( $settings, $to, $args );
+		}
+		update_post_meta( $post_id, 'sms_log', $log );
+	}
+
+	/** Sends one pattern SMS. Returns a log entry: to, time, ok, result. */
+	private static function sms_send( $settings, $to, array $args ) {
+		$response = wp_remote_post(
+			self::SMS_ENDPOINT . rawurlencode( $settings['api_key'] ),
+			array(
+				'timeout' => 10,
+				'headers' => array( 'Content-Type' => 'application/json' ),
+				'body'    => wp_json_encode(
+					array(
+						'bodyId' => (int) $settings['body_id'],
+						'to'     => $to,
+						'args'   => array_map( 'strval', $args ),
+					)
+				),
+			)
+		);
+
+		$entry = array(
+			'to'   => $to,
+			'time' => current_time( 'mysql' ),
+		);
+		if ( is_wp_error( $response ) ) {
+			$entry['ok']     = false;
+			$entry['result'] = 'خطای ارتباط: ' . $response->get_error_message();
+			return $entry;
+		}
+		$http = (int) wp_remote_retrieve_response_code( $response );
+		$body = wp_remote_retrieve_body( $response );
+		$json = json_decode( $body, true );
+
+		// Melipayamak answers {"recId": <number>, "status": "<message>"}. A sent message gets a long
+		// tracking id; failures come back as a small error code, so only a large recId counts as sent.
+		// The status text is logged either way so staff can read the provider's own explanation.
+		$rec_id          = is_array( $json ) && isset( $json['recId'] ) ? (string) $json['recId'] : '';
+		$status          = is_array( $json ) && isset( $json['status'] ) ? (string) $json['status'] : '';
+		$entry['ok']     = 200 === $http && ctype_digit( $rec_id ) && strlen( $rec_id ) >= 5;
+		$entry['result'] = trim( 'HTTP ' . $http . ( '' !== $rec_id ? ' · recId ' . $rec_id : '' ) . ( '' !== $status ? ' · ' . $status : '' ) );
+		if ( '' === $rec_id && '' === $status ) {
+			$entry['result'] .= ' · ' . mb_substr( wp_strip_all_tags( $body ), 0, 200 );
+		}
+		return $entry;
+	}
+
+	/* ---------- SMS settings page: تعمیرات → تنظیمات پیامک ---------- */
+	public static function sms_settings_menu() {
+		add_submenu_page(
+			'edit.php?post_type=' . self::POST_TYPE,
+			'تنظیمات پیامک',
+			'تنظیمات پیامک',
+			'manage_options',
+			'rockman-repairs-sms',
+			array( __CLASS__, 'sms_settings_page' )
+		);
+	}
+
+	public static function sms_register_setting() {
+		register_setting(
+			'rockman_repairs_sms_group',
+			self::SMS_OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( __CLASS__, 'sms_sanitize' ),
+			)
+		);
+	}
+
+	public static function sms_sanitize( $in ) {
+		$old = self::sms_settings();
+		$in  = is_array( $in ) ? $in : array();
+
+		// Accept the bare key or the whole URL from the panel (…/api/send/shared/<key>).
+		$key = isset( $in['api_key'] ) ? trim( wp_unslash( $in['api_key'] ) ) : '';
+		if ( preg_match( '#/shared/([A-Za-z0-9]+)#', $key, $m ) ) {
+			$key = $m[1];
+		}
+		$key = preg_replace( '/[^A-Za-z0-9]/', '', $key );
+
+		return array(
+			'enabled'       => empty( $in['enabled'] ) ? 0 : 1,
+			'api_key'       => '' === $key ? $old['api_key'] : $key, // blank field keeps the saved key
+			'body_id'       => isset( $in['body_id'] ) && ctype_digit( trim( $in['body_id'] ) ) ? trim( $in['body_id'] ) : $old['body_id'],
+			'admin_numbers' => isset( $in['admin_numbers'] ) ? sanitize_textarea_field( wp_unslash( $in['admin_numbers'] ) ) : $old['admin_numbers'],
+		);
+	}
+
+	public static function sms_settings_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$s   = self::sms_settings();
+		$opt = self::SMS_OPTION;
+		?>
+		<div class="wrap">
+			<h1>تنظیمات پیامک سفارش تعمیر</h1>
+			<p>با هر سفارش ۳ پیامک با الگوی زیر ارسال می‌شود: یکی به مشتری و یکی به هر شماره فروشگاه. متغیرهای الگو به ترتیب: نام، مدل کفش، کد سفارش.</p>
+			<form method="post" action="options.php">
+				<?php settings_fields( 'rockman_repairs_sms_group' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row">ارسال پیامک</th>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( $opt ); ?>[enabled]" value="1" <?php checked( $s['enabled'], 1 ); ?>> فعال</label></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="rr-key">کلید API ملی‌پیامک</label></th>
+						<td>
+							<input id="rr-key" type="password" class="regular-text" dir="ltr" autocomplete="off" name="<?php echo esc_attr( $opt ); ?>[api_key]" value="" placeholder="<?php echo $s['api_key'] ? esc_attr( 'ذخیره شده (…' . substr( $s['api_key'], -4 ) . ')' ) : ''; ?>">
+							<p class="description">کلید یا کل آدرس <code dir="ltr">…/api/send/shared/…</code> را از پنل ملی‌پیامک وارد کنید. برای نگه داشتن کلید فعلی، خالی بگذارید.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="rr-body">کد الگو (bodyId)</label></th>
+						<td><input id="rr-body" type="text" class="small-text" dir="ltr" name="<?php echo esc_attr( $opt ); ?>[body_id]" value="<?php echo esc_attr( $s['body_id'] ); ?>"></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="rr-admins">شماره‌های فروشگاه</label></th>
+						<td>
+							<textarea id="rr-admins" rows="3" class="regular-text" dir="ltr" name="<?php echo esc_attr( $opt ); ?>[admin_numbers]"><?php echo esc_textarea( $s['admin_numbers'] ); ?></textarea>
+							<p class="description">هر شماره در یک خط.</p>
+						</td>
+					</tr>
+				</table>
+				<?php submit_button( 'ذخیره تنظیمات' ); ?>
+			</form>
+		</div>
+		<?php
 	}
 
 	/* ------------------------------------------------------------------ *
@@ -497,6 +679,20 @@ final class Rockman_Repairs {
 			printf( '<tr><th style="width:160px">%s</th><td>%s</td></tr>', esc_html( $label ), $out ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		printf( '<tr><th>تاریخ ثبت</th><td>%s</td></tr>', esc_html( get_the_date( 'Y/m/d H:i', $post ) ) );
+		$log = get_post_meta( $post->ID, 'sms_log', true );
+		if ( is_array( $log ) && $log ) {
+			$rows = '';
+			foreach ( $log as $e ) {
+				$rows .= sprintf(
+					'<div><span style="color:%s">%s</span> <span dir="ltr">%s</span> — <small dir="auto">%s</small></div>',
+					empty( $e['ok'] ) ? '#b32d2e' : '#008a20',
+					empty( $e['ok'] ) ? '✗' : '✓',
+					esc_html( $e['to'] ),
+					esc_html( $e['result'] )
+				);
+			}
+			printf( '<tr><th>پیامک‌ها</th><td>%s</td></tr>', $rows ); // phpcs:ignore WordPress.Security.EscapeOutput
+		}
 		echo '</tbody></table>';
 	}
 
