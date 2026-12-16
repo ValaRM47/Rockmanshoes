@@ -127,6 +127,10 @@
 */
 html {
     font-size: 16px;
+    /* Stop mobile browsers (Samsung Internet, Chrome Android) from auto-enlarging
+       text blocks they judge too small; boosted text overlapped its neighbours. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 @media (max-width: 1440px) {
@@ -281,7 +285,7 @@ body {
     font-family: "PelakFA", sans-serif;
     font-weight: 900;
     font-size: 6.65625rem; /* 106.5 / 16 */
-    line-height: 7rem;
+    line-height: 1.05; /* unitless (was 7rem) so lines stay apart if the text is scaled */
     color: #ffffff;
 }
 
@@ -310,7 +314,9 @@ body {
     /* See .intro-sub: alpha on opacity, not the color, to avoid bright dots
        at the connected-letter overlaps. */
     color: #ffffff;
-    opacity: 0.33;
+    opacity: 0.92;
+    /* soft dark edge so the white reads on both the light and the dark parts of the slides */
+    text-shadow: 0 1px 2px rgba(3, 20, 36, 0.55), 0 0 10px rgba(3, 20, 36, 0.35);
 }
 
 /* Slide 2 intro: title + subtitle, placed where the slide 1 hero h1/tag sits */
@@ -353,7 +359,9 @@ body {
        where connected Persian letters overlap, leaving bright dots at the
        joins. Opacity rasterizes the run opaque first, then fades it as one. */
     color: #ffffff;
-    opacity: 0.33;
+    opacity: 0.92;
+    /* soft dark edge so the white reads on both the light and the dark parts of the slides */
+    text-shadow: 0 1px 2px rgba(3, 20, 36, 0.55), 0 0 10px rgba(3, 20, 36, 0.35);
 }
 
 /* ROCKMAN OMEGA product shot: centered both axes, above wordmarks & polygons */
@@ -601,7 +609,7 @@ body {
 .collage__primary {
     display: block;
     width: 84%;
-    margin-inline-start: auto;
+    margin-inline: auto; /* centred in its column */
     aspect-ratio: 4 / 5;
     object-fit: cover;
     border-radius: 1.5rem; /* 24 */
@@ -1231,6 +1239,7 @@ body {
     #section1 .hero-text {
         right: 22px;
         bottom: 96px;
+        max-width: calc(60% - 30px); /* own lane: never runs into the feature list */
     }
     #section1 .hero-text h1 {
         font-size: 15px;
@@ -1248,6 +1257,7 @@ body {
         top: auto;
         bottom: 62px;
         left: 22px;
+        max-width: calc(40% - 22px); /* own lane: never runs into the headline */
         gap: 14px;
         text-shadow: 0 1px 10px rgba(3, 20, 36, 0.55); /* legible over the photo */
     }
