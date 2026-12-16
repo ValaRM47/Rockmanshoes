@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Rockman Repairs (تعمیرات)
  * Description: Stores shoe-repair orders sent from repair.html and lists them under the «تعمیرات» menu in the dashboard.
- * Version:     1.2.0
+ * Version:     1.2.1
  * Author:      Rockman
  * Text Domain: rockman-repairs
  * Requires PHP: 7.4
@@ -388,7 +388,8 @@ final class Rockman_Repairs {
 			array(
 				'enabled'       => 1,
 				'api_key'       => '',
-				'body_id'       => '620657',
+				'body_id'       => '620657', // pattern for the customer's SMS
+				'admin_body_id' => '620659', // pattern for the shop numbers' SMS
 				'admin_numbers' => "09392306018\n09125123870",
 			)
 		);
@@ -412,17 +413,16 @@ final class Rockman_Repairs {
 			return;
 		}
 		$args       = array( $name, $model, (string) $code );
-		$recipients = array_merge( array( $customer_phone ), self::sms_admin_numbers( $settings ) );
-
-		$log = array();
-		foreach ( $recipients as $to ) {
-			$log[] = self::sms_send( $settings, $to, $args );
+		$log   = array();
+		$log[] = self::sms_send( $settings, $customer_phone, $args, $settings['body_id'] );
+		foreach ( self::sms_admin_numbers( $settings ) as $to ) {
+			$log[] = self::sms_send( $settings, $to, $args, $settings['admin_body_id'] );
 		}
 		update_post_meta( $post_id, 'sms_log', $log );
 	}
 
 	/** Sends one pattern SMS. Returns a log entry: to, time, ok, result. */
-	private static function sms_send( $settings, $to, array $args ) {
+	private static function sms_send( $settings, $to, array $args, $body_id ) {
 		$response = wp_remote_post(
 			self::SMS_ENDPOINT . rawurlencode( $settings['api_key'] ),
 			array(
@@ -430,7 +430,7 @@ final class Rockman_Repairs {
 				'headers' => array( 'Content-Type' => 'application/json' ),
 				'body'    => wp_json_encode(
 					array(
-						'bodyId' => (int) $settings['body_id'],
+						'bodyId' => (int) $body_id,
 						'to'     => $to,
 						'args'   => array_map( 'strval', $args ),
 					)
@@ -502,6 +502,7 @@ final class Rockman_Repairs {
 			'enabled'       => empty( $in['enabled'] ) ? 0 : 1,
 			'api_key'       => '' === $key ? $old['api_key'] : $key, // blank field keeps the saved key
 			'body_id'       => isset( $in['body_id'] ) && ctype_digit( trim( $in['body_id'] ) ) ? trim( $in['body_id'] ) : $old['body_id'],
+			'admin_body_id' => isset( $in['admin_body_id'] ) && ctype_digit( trim( $in['admin_body_id'] ) ) ? trim( $in['admin_body_id'] ) : $old['admin_body_id'],
 			'admin_numbers' => isset( $in['admin_numbers'] ) ? sanitize_textarea_field( wp_unslash( $in['admin_numbers'] ) ) : $old['admin_numbers'],
 		);
 	}
@@ -515,7 +516,7 @@ final class Rockman_Repairs {
 		?>
 		<div class="wrap">
 			<h1>تنظیمات پیامک سفارش تعمیر</h1>
-			<p>با هر سفارش ۳ پیامک با الگوی زیر ارسال می‌شود: یکی به مشتری و یکی به هر شماره فروشگاه. متغیرهای الگو به ترتیب: نام، مدل کفش، کد سفارش.</p>
+			<p>با هر سفارش ۳ پیامک ارسال می‌شود: یکی به مشتری (با الگوی مشتری) و یکی به هر شماره فروشگاه (با الگوی فروشگاه). متغیرهای الگو به ترتیب: نام، مدل کفش، کد سفارش.</p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'rockman_repairs_sms_group' ); ?>
 				<table class="form-table" role="presentation">
@@ -531,8 +532,12 @@ final class Rockman_Repairs {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="rr-body">کد الگو (bodyId)</label></th>
+						<th scope="row"><label for="rr-body">کد الگو پیامک مشتری (bodyId)</label></th>
 						<td><input id="rr-body" type="text" class="small-text" dir="ltr" name="<?php echo esc_attr( $opt ); ?>[body_id]" value="<?php echo esc_attr( $s['body_id'] ); ?>"></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="rr-admin-body">کد الگو پیامک فروشگاه (bodyId)</label></th>
+						<td><input id="rr-admin-body" type="text" class="small-text" dir="ltr" name="<?php echo esc_attr( $opt ); ?>[admin_body_id]" value="<?php echo esc_attr( $s['admin_body_id'] ); ?>"></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="rr-admins">شماره‌های فروشگاه</label></th>
