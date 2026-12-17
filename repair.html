@@ -7,7 +7,7 @@
     <title>ثبت تعمیرات کفش | راکمن</title>
 
     <link rel="stylesheet" href="style.css?v=10">
-    <link rel="stylesheet" href="repair.css?v=3">
+    <link rel="stylesheet" href="repair.css?v=4">
 </head>
 
 <body class="repair-page">
@@ -36,9 +36,38 @@
     <main class="repair">
         <section class="repair__card" aria-labelledby="repairTitle">
 
+            <!-- Terms view: shown first; the customer must accept before reaching the form -->
+            <div class="repair__view repair__terms" id="repairTermsView">
+                <h1 class="repair__title" id="repairTitle">شرایط تعمیر کفش‌ها</h1>
+                <ol class="terms__list">
+                    <li>لطفا قبل از فرستادن کفش آنها را بشویید.</li>
+                    <li>با دقت بسیار آدرس و محل ارسال را بخوانید.</li>
+                    <li>زمان تعمیرات کفش بسته به نوع آسیب کفش متفاوت است؛ متغیر بین یک هفته تا ۱۲ روز کاری.</li>
+                    <li>پس از دریافت کفش شما، برای شما کد اختصاصی ارسال می‌شود و هر زمان می‌توانید از وضعیت کفش خود با خبر بشوید.</li>
+                    <li>در زمان تعمیر، هر گونه اطلاعاتی که شما نیاز داشته باشید تیم راکمن موظف به اطلاع‌رسانی هست.</li>
+                    <li>لطفا اطلاعات خودتون شامل آدرس، شماره تماس و اسمتون رو داخل یک کاغذ بنویسید و داخل کفش بذارید.</li>
+                    <li><strong>حتما فقط و فقط و فقط با تیپاکس ارسال شود.</strong></li>
+                    <li>اطلاعات تیپاکس همراه با کد پیگیری را بعد از ارسال به شماره <a href="tel:+989392306018" dir="ltr">۰۹۳۹۲۳۰۶۰۱۸</a> ارسال کنید.</li>
+                </ol>
+
+                <div class="terms__address">
+                    <p class="terms__address-label">آدرس</p>
+                    <p>تهران، شهر قدس، تیپاکس عوارضی</p>
+                    <p><a href="tel:+989392306018" dir="ltr">۰۹۳۹۲۳۰۶۰۱۸</a></p>
+                </div>
+
+                <p class="terms__thanks">باعث افتخار ما هستید<br><span>لاین تخصصی تعمیرات کفش راکمن</span></p>
+
+                <label class="terms__accept">
+                    <input type="checkbox" id="termsAccept">
+                    <span>شرایط را خوانده ام</span>
+                </label>
+                <button class="cta__btn rf__submit" type="button" id="termsContinue" disabled>ادامه و ورود به فرم</button>
+            </div>
+
             <!-- Form view -->
-            <div class="repair__view" id="repairFormView">
-                <h1 class="repair__title" id="repairTitle">فرم ثبت تعمیرات کفش</h1>
+            <div class="repair__view" id="repairFormView" hidden tabindex="-1">
+                <h2 class="repair__title" id="repairFormTitle">فرم ثبت تعمیرات کفش</h2>
                 <p class="repair__lead">لطفا اطلاعات زیر را به دقت وارد فرمایید. درصورتی که چند کفش برای تعمیر دارید، برای هر سفارش یک فرم مجزا پر کنید.</p>
                 <p class="repair__req-note"><span class="rf__req">*</span> پر کردن فیلدهای ستاره‌دار الزامی است.</p>
 
@@ -162,6 +191,6 @@
     </main>
 
     <script src="repair-models.js?v=4"></script>
-    <script src="repair.js?v=3"></script>
+    <script src="repair.js?v=4"></script>
 </body>
 </html>

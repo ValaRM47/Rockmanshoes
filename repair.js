@@ -33,6 +33,10 @@
     const submitBtn = $('rfSubmit');
     const formError = $('rfFormError');
     const formView = $('repairFormView');
+    const termsView = $('repairTermsView');
+    const termsAccept = $('termsAccept');
+    const termsContinue = $('termsContinue');
+    let termsAccepted = false;
     const successView = $('repairSuccessView');
     const codeEl = $('repairCode');
 
@@ -122,6 +126,19 @@
     // Clear a field's error as soon as the user edits it.
     form.addEventListener('input', function (e) {
         if (e.target.name) clearError(e.target.name);
+    });
+
+    /* ---------- terms: must be accepted before the form is shown ---------- */
+    termsAccept.addEventListener('change', function () {
+        termsContinue.disabled = !termsAccept.checked;
+    });
+    termsContinue.addEventListener('click', function () {
+        if (!termsAccept.checked) return;
+        termsAccepted = true;
+        termsView.hidden = true;
+        formView.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        formView.focus({ preventScroll: true });
     });
 
     /* ---------- photos (optional, up to 3, each < 2 MB) ---------- */
@@ -235,6 +252,7 @@
         payload.append('phone', normalizePhone(phone.value));
         payload.append('delivery', form.elements.delivery.value);
         payload.append('website', form.elements.website.value); // honeypot
+        payload.append('terms_accepted', termsAccepted ? '1' : '0');
         photos.forEach(function (file) { payload.append('photos[]', file, file.name); });
 
         submitBtn.disabled = true;

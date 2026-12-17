@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Rockman Repairs (تعمیرات)
  * Description: Stores shoe-repair orders sent from repair.html and lists them under the «تعمیرات» menu in the dashboard.
- * Version:     1.2.2
+ * Version:     1.3.0
  * Author:      Rockman
  * Text Domain: rockman-repairs
  * Requires PHP: 7.4
@@ -293,6 +293,10 @@ final class Rockman_Repairs {
 			return self::error( 'تعداد درخواست‌ها زیاد است. لطفا چند دقیقه دیگر دوباره تلاش کنید.', 429 );
 		}
 
+		if ( '1' !== $get( 'terms_accepted' ) ) {
+			return self::error( 'لطفا ابتدا شرایط تعمیر را مطالعه و تایید کنید.' );
+		}
+
 		$name     = sanitize_text_field( $get( 'name' ) );
 		$brand    = sanitize_text_field( $get( 'brand' ) );
 		$is_other = ! empty( $p['brand_is_other'] );
@@ -344,6 +348,7 @@ final class Rockman_Repairs {
 					'phone'        => $phone,
 					'delivery'     => self::DELIVERY[ $delivery ],
 					'status'       => 'received',
+					'terms_accepted_at' => current_time( 'mysql' ),
 					'submitted_ip' => self::client_ip(),
 				),
 			),
@@ -685,6 +690,10 @@ final class Rockman_Repairs {
 			printf( '<tr><th style="width:160px">%s</th><td>%s</td></tr>', esc_html( $label ), $out ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		printf( '<tr><th>تاریخ ثبت</th><td>%s</td></tr>', esc_html( get_the_date( 'Y/m/d H:i', $post ) ) );
+		$terms = get_post_meta( $post->ID, 'terms_accepted_at', true );
+		if ( $terms ) {
+			printf( '<tr><th>شرایط تعمیر</th><td><span style="color:#008a20">✓</span> پذیرفته شد (%s)</td></tr>', esc_html( mysql2date( 'Y/m/d H:i', $terms ) ) );
+		}
 		$log = get_post_meta( $post->ID, 'sms_log', true );
 		if ( is_array( $log ) && $log ) {
 			$rows = '';
