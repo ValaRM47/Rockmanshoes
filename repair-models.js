@@ -33,7 +33,9 @@ window.ROCKMAN_REPAIR_MODELS = {
         "HyperEZ",
         "TX Setter",
         "Solution (new version)",
-        "Solution Comp (new version)"
+        "Solution Comp (new version)",
+        "Theory",
+        "Theory Women"
     ],
     'Scarpa': [
         "Boostic",
